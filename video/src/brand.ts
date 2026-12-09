@@ -30,6 +30,9 @@ export const colors = {
 export const LOGO = 'brand/wp-logo.webp';
 export const COMPANY = 'WebPenter';
 
+/** Name label shown beside the facecam bubble when it first appears. */
+export const PRESENTER = {name: 'Zahid Khurshid', title: 'ERPNext Expert', seconds: 6};
+
 export const SAFE = {top: 170, side: 150, bottom: 130, facecamReserve: 430};
 
 export const shadow = '0 18px 50px rgba(16, 32, 26, 0.10), 0 2px 6px rgba(16, 32, 26, 0.06)';

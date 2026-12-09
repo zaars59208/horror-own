@@ -84,6 +84,9 @@ cd video && npm ci && npm run typecheck     # video engine type-check
 npm run studio                              # optional: browse the scenes (silent sample data)
 ```
 
+Your name label beside the facecam (shown for the first 6 seconds) is set in `PRESENTER` in
+`video/src/brand.ts`.
+
 Background music (optional): put one `.mp3` in `video/public/music/` and add it with
 `git add -f` (audio files are git-ignored). It plays quietly under the voice in the final video.
 Free sources: YouTube Audio Library, Pixabay Music.
