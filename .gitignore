@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Remotion
+node_modules/
+video/out/
+video/build/
+
+# Pipeline output (rendered in GitHub Actions, downloaded as artifacts)
+build/
+video/public/run/
+recordings/
+samples/
+*.mp4
+*.mp3
+*.wav

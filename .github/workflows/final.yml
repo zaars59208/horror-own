@@ -1,0 +1,86 @@
+name: 2 - Final video (your voice + facecam)
+
+# Upload your recordings to a GitHub Release named rec-<LESSON> (for example rec-S01E01):
+#   voice.mp3 / voice.m4a / voice.wav  (optional if the facecam has sound)
+#   facecam.mp4 / facecam.mov          (optional)
+# or paste direct download links below.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson:
+        description: "Lesson id"
+        required: true
+        default: S01E01
+      voice_url:
+        description: "Optional direct link to your voice recording (else taken from release rec-<lesson>)"
+        required: false
+        default: ""
+      facecam_url:
+        description: "Optional direct link to your facecam video (else taken from release rec-<lesson>)"
+        required: false
+        default: ""
+      whisper_model:
+        description: "Speech recogniser size (small.en is accurate; base.en is faster)"
+        required: false
+        default: small.en
+        type: choice
+        options: [small.en, base.en, medium.en]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: final-${{ inputs.lesson }}
+  cancel-in-progress: true
+
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LESSON: ${{ inputs.lesson }}
+      VOICE_URL: ${{ inputs.voice_url }}
+      FACECAM_URL: ${{ inputs.facecam_url }}
+      WHISPER_MODEL: ${{ inputs.whisper_model }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-${{ inputs.whisper_model }}
+      - name: Fetch your recordings
+        run: |
+          mkdir -p recordings
+          cd recordings
+          if [ -n "$VOICE_URL" ]; then curl -fL --retry 3 -o "voice.${VOICE_URL##*.}" "$VOICE_URL"; fi
+          if [ -n "$FACECAM_URL" ]; then curl -fL --retry 3 -o "facecam.${FACECAM_URL##*.}" "$FACECAM_URL"; fi
+          if [ -z "$VOICE_URL$FACECAM_URL" ]; then
+            gh release download "rec-$LESSON" --repo "$GITHUB_REPOSITORY" --pattern 'voice*' --pattern 'facecam*' \
+              || { echo "::error::No release rec-$LESSON with voice/facecam files, and no links given."; exit 1; }
+          fi
+          ls -la
+      - name: Clean voice, match to script, sync facecam
+        run: |
+          args=()
+          v=$(ls recordings/voice* 2>/dev/null | head -1 || true)
+          c=$(ls recordings/facecam* 2>/dev/null | head -1 || true)
+          [ -n "$v" ] && args+=(--voice "$v")
+          [ -n "$c" ] && args+=(--facecam "$c")
+          python -m pipeline final "$LESSON" "${args[@]}"
+          cat "build/$LESSON/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Render final video
+        working-directory: video
+        run: |
+          npx remotion render src/index.ts Lesson "../build/$LESSON/$LESSON-final.mp4" \
+            --props="../build/$LESSON/props.json" --concurrency=4 --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.lesson }}-final
+          path: |
+            build/${{ inputs.lesson }}/*.mp4
+            build/${{ inputs.lesson }}/*.srt
+            build/${{ inputs.lesson }}/REPORT.md
+          retention-days: 30

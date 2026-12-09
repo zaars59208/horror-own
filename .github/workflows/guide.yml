@@ -1,0 +1,55 @@
+name: 1 - Guide voice + preview
+
+# Makes the AI guide voice (free Edge TTS), the recording sheet, and a full preview video
+# voiced by the guide. Listen/watch, then record your own voice and facecam.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson:
+        description: "Lesson id (folder in lessons/)"
+        required: true
+        default: S01E01
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-${{ inputs.lesson }}
+  cancel-in-progress: true
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LESSON: ${{ inputs.lesson }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Guide voice, recording sheet and timeline
+        run: python -m pipeline guide "$LESSON"
+      - name: Render preview video
+        working-directory: video
+        run: |
+          npx remotion render src/index.ts Lesson "../build/$LESSON/$LESSON-preview.mp4" \
+            --props="../build/$LESSON/props.json" --concurrency=4 --log=info
+      - name: Summary
+        run: |
+          {
+            echo "## $LESSON guide is ready"
+            echo
+            echo "Download the **$LESSON-guide** artifact below. It contains:"
+            echo "- \`$LESSON-guide.mp3\`: the AI guide voice to record over"
+            echo "- \`$LESSON-recording-sheet.html\`: the script, scene by scene (open in a browser)"
+            echo "- \`$LESSON-preview.mp4\`: the full video with the guide voice"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.lesson }}-guide
+          path: |
+            build/${{ inputs.lesson }}/*.mp3
+            build/${{ inputs.lesson }}/*.mp4
+            build/${{ inputs.lesson }}/*.html
+            build/${{ inputs.lesson }}/timing.json
+          retention-days: 30

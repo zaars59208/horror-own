@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webpenter-video-pipeline"
+version = "1.0.0"
+description = "Turns ERPNext lesson scripts into branded WebPenter videos with your own voice and facecam"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+# Heavy, cloud-only dependencies (installed in GitHub Actions).
+cloud = ["edge-tts>=7.0", "faster-whisper>=1.1"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
