@@ -1,10 +1,10 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {GOLD_V, colors, fonts} from '../brand';
+import {BLOOD_V, colors, fonts} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {SceneHeading, glass} from './Heading';
 
-/** Items appear one by one as you talk about them; the current one glows gold. */
+/** Items appear one by one as you talk about them; the current one glows red. */
 export const BulletsScene: React.FC<SceneProps> = (p) => {
   const {data, reveals} = p.scene;
   const frame = useCurrentFrame();
@@ -44,14 +44,14 @@ export const BulletsScene: React.FC<SceneProps> = (p) => {
                   fontSize: compact ? 48 : 64,
                   lineHeight: 1,
                   ...(active
-                    ? {backgroundImage: GOLD_V, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}
+                    ? {backgroundImage: BLOOD_V, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}
                     : {color: colors.faint}),
                   transform: `scale(${0.8 + 0.2 * highlight})`,
                 }}
               >
                 {String(i + 1).padStart(2, '0')}
               </div>
-              <div style={{width: 2, alignSelf: 'stretch', background: active ? colors.gold : colors.cardBorder}} />
+              <div style={{width: 2, alignSelf: 'stretch', background: active ? colors.blood : colors.cardBorder}} />
               <div>
                 <div style={{fontFamily: fonts.heading, fontWeight: 800, fontSize: compact ? 36 : 48, color: colors.ink, lineHeight: 1.15}}>
                   {item.title}

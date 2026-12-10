@@ -1,5 +1,5 @@
 import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {colors, fonts, goldText} from '../brand';
+import {colors, fonts, bloodText} from '../brand';
 import {beatAt, rise, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
@@ -40,8 +40,8 @@ export const NumberScene: React.FC<SceneProps> = (p) => {
           fontSize: 330,
           lineHeight: 1,
           fontVariantNumeric: 'tabular-nums',
-          ...goldText,
-          filter: `drop-shadow(0 0 ${20 + 60 * glowAmt}px ${colors.gold}${Math.round(0x44 + 0x66 * glowAmt).toString(16)})`,
+          ...bloodText,
+          filter: `drop-shadow(0 0 ${20 + 60 * glowAmt}px ${colors.blood}${Math.round(0x44 + 0x66 * glowAmt).toString(16)})`,
         }}
       >
         {data.prefix ?? ''}

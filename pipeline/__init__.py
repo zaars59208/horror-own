@@ -1,1 +1,1 @@
-"""Motivational video pipeline: script, your voice, cinematic render."""
+"""Horror story video pipeline: script, your voice, cinematic render."""

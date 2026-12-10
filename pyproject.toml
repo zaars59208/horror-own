@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "motivation-video-pipeline"
+name = "horror-video-pipeline"
 version = "1.0.0"
-description = "Turns motivational scripts into cinematic videos with your own voice, facecam, original score and sound design"
+description = "Turns horror stories into cinematic videos with your own voice, facecam, an original score and sound design"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 

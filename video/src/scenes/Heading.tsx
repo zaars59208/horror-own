@@ -1,4 +1,4 @@
-import {GOLD, colors, fonts} from '../brand';
+import {BLOOD, colors, fonts} from '../brand';
 import {rise, useEnter} from '../components/anim';
 
 export const Eyebrow: React.FC<{text: string; progress: number; center?: boolean}> = ({text, progress, center}) => (
@@ -14,13 +14,13 @@ export const Eyebrow: React.FC<{text: string; progress: number; center?: boolean
       fontSize: 28,
       letterSpacing: 8,
       textTransform: 'uppercase',
-      color: colors.gold,
+      color: colors.blood,
       marginBottom: 26,
     }}
   >
-    <span style={{width: 50 * progress, height: 3, background: GOLD, borderRadius: 2}} />
+    <span style={{width: 50 * progress, height: 3, background: BLOOD, borderRadius: 2}} />
     {text}
-    {center ? <span style={{width: 50 * progress, height: 3, background: GOLD, borderRadius: 2}} /> : null}
+    {center ? <span style={{width: 50 * progress, height: 3, background: BLOOD, borderRadius: 2}} /> : null}
   </div>
 );
 
@@ -48,12 +48,12 @@ export const SceneHeading: React.FC<{text: string; eyebrow?: string; center?: bo
         style={{
           height: 6,
           width: 160 * bar,
-          background: GOLD,
+          background: BLOOD,
           borderRadius: 3,
           marginTop: 22,
           marginLeft: center ? 'auto' : undefined,
           marginRight: center ? 'auto' : undefined,
-          boxShadow: `0 0 16px ${colors.gold}88`,
+          boxShadow: `0 0 16px ${colors.blood}88`,
         }}
       />
     </div>
@@ -62,8 +62,8 @@ export const SceneHeading: React.FC<{text: string; eyebrow?: string; center?: bo
 
 /** Dark glass panel used by list scenes. */
 export const glass = (active: boolean): React.CSSProperties => ({
-  background: active ? 'rgba(245,184,61,0.08)' : colors.card,
-  border: `2px solid ${active ? colors.gold : colors.cardBorder}`,
-  boxShadow: active ? `0 0 40px ${colors.gold}30, inset 0 0 30px ${colors.gold}10` : 'none',
+  background: active ? 'rgba(193,18,31,0.10)' : colors.card,
+  border: `2px solid ${active ? colors.blood : colors.cardBorder}`,
+  boxShadow: active ? `0 0 40px ${colors.blood}30, inset 0 0 30px ${colors.blood}10` : 'none',
   backdropFilter: 'blur(4px)',
 });

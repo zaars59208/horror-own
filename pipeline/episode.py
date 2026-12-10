@@ -28,10 +28,13 @@ SCENE_TYPES: dict[str, tuple[tuple[str, ...], str | None]] = {
     "grid": (("heading", "items"), "items"),
     "steps": (("heading", "steps"), "steps"),
     "callout": (("title", "text"), None),
+    "note": (("items",), "items"),
+    "chat": (("items",), "items"),
     "outro": (("title",), None),
 }
 
-CALLOUT_TONES = ("action", "truth", "warning")
+CALLOUT_TONES = ("warning", "secret", "rule")
+CHAT_SIDES = ("me", "them")
 ID_RE = re.compile(r"^S\d{2}E\d{2}$")
 
 
@@ -138,8 +141,12 @@ def validate(raw: dict) -> list[str]:
             out.append(f"{where}: contrast needs exactly 2 items (the 'before' and the 'after')")
         if stype == "number" and "value" in data and not isinstance(data["value"], (int, float)):
             out.append(f"{where}: data.value must be a number")
-        if stype == "callout" and data.get("tone", "action") not in CALLOUT_TONES:
+        if stype == "callout" and data.get("tone", "warning") not in CALLOUT_TONES:
             out.append(f"{where}: tone must be one of {', '.join(CALLOUT_TONES)}")
+        if stype == "chat" and isinstance(data.get("items"), list):
+            for j, item in enumerate(data["items"]):
+                if isinstance(item, dict) and item.get("from", "them") not in CHAT_SIDES:
+                    out.append(f"{where}: items[{j}].from must be one of {', '.join(CHAT_SIDES)}")
         if "highlight" in data and not isinstance(data["highlight"], list):
             out.append(f"{where}: data.highlight must be a list of words")
         narration = scene.get("narration")

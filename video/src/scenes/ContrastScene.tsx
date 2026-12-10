@@ -1,10 +1,10 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {GOLD, colors, fonts, glow} from '../brand';
+import {BLOOD, colors, fonts, glow} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {SceneHeading} from './Heading';
 
-/** Before vs after: the first side appears, then the second wins and the first is struck out. */
+/** What you tell yourself vs. the truth: the first side appears, then the second wins and the first is struck out. */
 export const ContrastScene: React.FC<SceneProps> = (p) => {
   const {data, reveals} = p.scene;
   const frame = useCurrentFrame();
@@ -55,37 +55,37 @@ export const ContrastScene: React.FC<SceneProps> = (p) => {
               width: 110,
               height: 110,
               borderRadius: '50%',
-              border: `3px solid ${colors.gold}`,
+              border: `3px solid ${colors.blood}`,
               display: 'grid',
               placeItems: 'center',
               fontFamily: fonts.display,
-              fontSize: 46,
-              color: colors.gold,
+              fontSize: 40,
+              color: colors.bloodLight,
               background: colors.bg,
-              boxShadow: glow(colors.gold, 0.6),
+              boxShadow: glow(colors.blood, 0.6),
             }}
           >
-            VS
+            BUT
           </div>
         </div>
         <div
           style={{
             opacity: Math.min(1, r * 1.4),
             transform: `translateX(${(1 - r) * 80}px) scale(${0.92 + 0.08 * r})`,
-            background: 'rgba(245,184,61,0.08)',
-            border: `2px solid ${colors.gold}`,
+            background: 'rgba(193,18,31,0.10)',
+            border: `2px solid ${colors.blood}`,
             borderRadius: 24,
             padding: '46px 48px',
-            boxShadow: glow(colors.gold, r),
+            boxShadow: glow(colors.blood, r),
           }}
         >
-          <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 28, letterSpacing: 6, textTransform: 'uppercase', color: colors.gold}}>
+          <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 28, letterSpacing: 6, textTransform: 'uppercase', color: colors.blood}}>
             {right?.title}
           </div>
           <div style={{marginTop: 20, fontFamily: fonts.display, fontSize: 82, lineHeight: 1.08, textTransform: 'uppercase', color: colors.ink}}>
             {right?.text}
           </div>
-          <div style={{height: 6, width: 140 * r, background: GOLD, borderRadius: 3, marginTop: 28}} />
+          <div style={{height: 6, width: 140 * r, background: BLOOD, borderRadius: 3, marginTop: 28}} />
         </div>
       </div>
     </Frame>

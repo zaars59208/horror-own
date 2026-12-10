@@ -17,11 +17,11 @@ import numpy as np
 from . import audio, music, sfx, timeline
 from .episode import Episode
 
-# A deep, steady voice suits motivational delivery. Any Edge voice works: set "voice" in episode.json.
+# A low, calm voice suits a story told in the dark. Any Edge voice works: set "voice" in episode.json.
 DEFAULT_VOICE = "en-US-ChristopherNeural"
-TTS_RATE, TTS_PITCH = "-8%", "-2Hz"
-# Motivational pacing: let the big lines land.
-START_PAD, BEAT_GAP, SCENE_GAP = 0.4, 0.6, 1.3
+TTS_RATE, TTS_PITCH = "-14%", "-6Hz"
+# Horror pacing: slow, with long silences for the dread to build in.
+START_PAD, BEAT_GAP, SCENE_GAP = 0.6, 0.85, 1.8
 
 
 async def _speak(text: str, voice: str, out: Path) -> None:
@@ -108,25 +108,25 @@ def recording_sheet(episode: Episode, times: list[float]) -> str:
 <html lang="en"><head><meta charset="utf-8"><title>{episode.id} recording sheet</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{{font:20px/1.6 system-ui,Segoe UI,sans-serif;max-width:860px;margin:40px auto;padding:0 24px;color:#f3ede2;background:#0b0b0e}}
-header{{border-left:8px solid #F5B83D;padding:4px 0 4px 18px;margin-bottom:28px}}
-h1{{margin:0;font-size:32px;letter-spacing:.5px}} .sub{{color:#a59c8c}}
-.tips{{background:#17161b;border:1px solid #2a2720;border-radius:12px;padding:16px 22px;font-size:16px}}
-.tips b{{color:#F5B83D}}
-section{{background:#141318;border:1px solid #24221d;border-radius:14px;padding:18px 24px;margin:18px 0;break-inside:avoid}}
-h2{{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:10px;color:#F5B83D;text-transform:uppercase;letter-spacing:2px}}
+body{{font:20px/1.6 Georgia,serif;max-width:860px;margin:40px auto;padding:0 24px;color:#e8e0d0;background:#09080a}}
+header{{border-left:8px solid #B3122A;padding:4px 0 4px 18px;margin-bottom:28px}}
+h1{{margin:0;font-size:32px;letter-spacing:.5px}} .sub{{color:#9a8f86}}
+.tips{{background:#141013;border:1px solid #2b1a1d;font-family:system-ui,Segoe UI,sans-serif;border-radius:12px;padding:16px 22px;font-size:16px}}
+.tips b{{color:#E0394E}}
+section{{background:#121013;border:1px solid #261a1c;border-radius:14px;padding:18px 24px;margin:18px 0;break-inside:avoid}}
+h2{{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:10px;color:#E0394E;text-transform:uppercase;letter-spacing:2px;font-family:system-ui,Segoe UI,sans-serif}}
 h2 small{{margin-left:auto;color:#6f6a60;font-weight:400;letter-spacing:0;text-transform:none}}
-.n{{background:linear-gradient(135deg,#FFD36E,#F07A1A);color:#140d02;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:15px;letter-spacing:0}}
+.n{{background:linear-gradient(135deg,#E0394E,#6E0A14);color:#f4ece0;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:15px;letter-spacing:0}}
 p{{margin:10px 0;font-size:25px}} .t{{font:13px monospace;color:#6f6a60;margin-right:12px;vertical-align:middle}}
 @media print{{body{{background:#fff;color:#111}} section,.tips{{background:#fff;border-color:#ddd}}}}
 </style></head><body>
 <header><h1>{html.escape(episode.id)} &middot; {html.escape(episode.title)}</h1>
 <div class="sub">Recording sheet &middot; {html.escape(episode.series)}</div></header>
 <div class="tips"><b>How to deliver it</b><ul>
-<li>Listen to the guide mp3 (or watch the preview) once, then say it <b>your</b> way. Conviction beats perfection.</li>
-<li>Slow down on the big lines and let the pauses breathe: silence is where the words land.</li>
+<li>Listen to the guide mp3 (or watch the preview) once, then tell it <b>your</b> way, as if it happened to you.</li>
+<li>Record at night, in a quiet room, close to the mic. Speak <b>low and slow</b>: you are telling a secret, not giving a speech.</li>
+<li><b>Pause before the scare.</b> Silence is where the fear lives. Drop almost to a whisper on the quiet lines, then land the last line flat and still.</li>
 <li>Leave a short pause between numbered scenes. If you stumble, pause, then say the whole sentence again.</li>
-<li>Stand up if you can, and smile on the outro: energy carries through the mic.</li>
 <li>Recording facecam with sound? Then you don't need a separate voice file.</li>
 <li>Timestamps show where each line falls in the guide audio.</li></ul></div>
 {"".join(rows)}

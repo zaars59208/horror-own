@@ -1,106 +1,93 @@
-import {AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig, spring} from 'remotion';
-import {CHANNEL, colors, fonts, goldText} from '../brand';
+import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {CHANNEL, bloodText, colors, fonts} from '../brand';
 import {Background} from './Background';
 import {Logo} from './Logo';
+import {shake} from './anim';
 
 /**
- * 3-second cinematic opener. A light streak builds in the dark (the riser), the logo slams in
- * with a flash and a shockwave on `hit` (the boom), the channel name tightens into place, then
- * everything pushes forward and dissolves into the first scene.
+ * The opener. Darkness, and the riser: the logo stutters in and out like a failing bulb. On
+ * `hit` (the boom) it slams on with a red flash, a glitch and a shake, the channel name
+ * tightens into place, then everything sinks back into the dark and the story begins.
  */
 export const IntroSting: React.FC<{duration: number; hit: number; series: string; id: string}> = ({duration, hit, series, id}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-  const streak = interpolate(frame, [0, hit], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
-  const streakOut = interpolate(frame, [hit, hit + 10], [1, 0], clamp);
-  const logo = spring({frame: frame - hit, fps, config: {damping: 13, mass: 0.7, stiffness: 180}});
-  const flash = interpolate(frame, [hit, hit + 2, hit + 14], [0, 0.85, 0], clamp);
-  const wave = interpolate(frame, [hit, hit + 22], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-  const name = spring({frame: frame - hit - 6, fps, config: {damping: 20}});
-  const tag = spring({frame: frame - hit - 18, fps, config: {damping: 20}});
-  const push = interpolate(frame, [hit, duration], [1, 1.06], clamp);
-  const out = interpolate(frame, [duration - 14, duration], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
+  // before the hit: brief, irregular flickers that get more frequent
+  const build = interpolate(frame, [0, hit], [0, 1], clamp);
+  const stutter = frame < hit && random(`st-${Math.floor(frame / 2)}`) < 0.08 + 0.4 * build ** 2 ? 0.15 + 0.45 * build : 0;
+  const on = spring({frame: frame - hit, fps, config: {damping: 14, mass: 0.6, stiffness: 200}});
+  const logoLight = frame >= hit ? 1 : stutter;
+  const flash = interpolate(frame, [hit, hit + 2, hit + 16], [0, 0.75, 0], clamp);
+  const glitch = frame >= hit && frame < hit + 10 ? (random(`gl-${frame}`) - 0.5) * 26 * (1 - (frame - hit) / 10) : 0;
+  const jolt = shake(frame, hit, 22, 14);
+  const name = spring({frame: frame - hit - 6, fps, config: {damping: 22}});
+  const tag = spring({frame: frame - hit - 20, fps, config: {damping: 22}});
+  const sink = interpolate(frame, [hit, duration], [1, 1.07], clamp);
+  const out = interpolate(frame, [duration - 16, duration], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
 
   return (
-    <AbsoluteFill style={{opacity: 1 - out}}>
+    <AbsoluteFill style={{opacity: 1 - out, backgroundColor: colors.bg}}>
       <AbsoluteFill style={{opacity: frame >= hit ? 1 : 0}}>
         <Background intensity={1.3} />
       </AbsoluteFill>
-      <AbsoluteFill style={{background: colors.bg, opacity: frame >= hit ? 0 : 1}} />
-      {/* the building light streak */}
-      <div
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: '46%',
-          width: 1900 * streak,
-          height: 3 + 5 * streak,
-          transform: 'translate(-50%, -50%)',
-          borderRadius: 99,
-          background: `linear-gradient(90deg, transparent, ${colors.goldLight}, white, ${colors.goldLight}, transparent)`,
-          boxShadow: `0 0 ${40 * streak}px ${colors.gold}, 0 0 ${120 * streak}px ${colors.orange}`,
-          opacity: streak * streakOut,
-        }}
-      />
       <AbsoluteFill
         style={{
           alignItems: 'center',
           justifyContent: 'center',
-          transform: `scale(${push + out * 0.25})`,
-          filter: `blur(${out * 12}px)`,
+          transform: `translate(${jolt.x}px, ${jolt.y}px) scale(${sink})`,
+          filter: `blur(${out * 10}px)`,
         }}
       >
-        {/* shockwave ring */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '42%',
-            left: '50%',
-            width: 260 + 1500 * wave,
-            height: 260 + 1500 * wave,
-            transform: 'translate(-50%, -50%)',
-            borderRadius: '50%',
-            border: `${6 * (1 - wave) + 1}px solid ${colors.gold}`,
-            opacity: frame >= hit ? (1 - wave) * 0.8 : 0,
-          }}
-        />
-        <div style={{opacity: Math.min(1, logo * 2), transform: `scale(${1 + (1 - logo) * 1.4})`, marginTop: -60}}>
-          <Logo size={230} glowing />
+        <div style={{position: 'relative', marginTop: -60, opacity: frame >= hit ? Math.min(1, on * 2) : stutter, transform: `scale(${frame >= hit ? 1 + (1 - on) * 0.6 : 0.94})`}}>
+          {/* red/cyan split while it glitches */}
+          {glitch !== 0 ? (
+            <>
+              <div style={{position: 'absolute', inset: 0, transform: `translateX(${glitch}px)`, opacity: 0.6, mixBlendMode: 'screen', filter: 'hue-rotate(160deg)'}}>
+                <Logo size={230} light={logoLight} />
+              </div>
+              <div style={{position: 'absolute', inset: 0, transform: `translateX(${-glitch}px)`, opacity: 0.6, mixBlendMode: 'screen'}}>
+                <Logo size={230} light={logoLight} />
+              </div>
+            </>
+          ) : null}
+          <Logo size={230} glowing={frame >= hit} light={logoLight} />
         </div>
         <div
           style={{
-            ...goldText,
-            marginTop: 34,
-            fontFamily: fonts.display,
-            fontSize: 132,
+            ...bloodText,
+            marginTop: 40,
+            fontFamily: fonts.title,
+            fontWeight: 700,
+            fontSize: 118,
             lineHeight: 1,
             textTransform: 'uppercase',
-            letterSpacing: 8 + (1 - name) * 60,
+            letterSpacing: 10 + (1 - name) * 50,
             opacity: name,
-            filter: `drop-shadow(0 0 30px ${colors.gold}55)`,
+            transform: `translateX(${glitch * 0.6}px)`,
+            filter: `drop-shadow(0 0 30px ${colors.blood}66)`,
           }}
         >
           {CHANNEL}
         </div>
         <div
           style={{
-            marginTop: 26,
+            marginTop: 28,
             opacity: tag,
-            transform: `translateY(${(1 - tag) * 20}px)`,
+            transform: `translateY(${(1 - tag) * 16}px)`,
             fontFamily: fonts.body,
             fontWeight: 600,
-            fontSize: 28,
-            color: colors.ink,
-            letterSpacing: 8,
+            fontSize: 26,
+            color: colors.muted,
+            letterSpacing: 10,
             textTransform: 'uppercase',
           }}
         >
-          {series} <span style={{color: colors.gold}}>&middot;</span> {id}
+          {series} <span style={{color: colors.blood}}>&middot;</span> {id}
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{background: `radial-gradient(circle at 50% 45%, white, ${colors.goldLight} 40%, ${colors.orange})`, opacity: flash}} />
+      <AbsoluteFill style={{background: `radial-gradient(circle at 50% 42%, ${colors.bloodLight}, ${colors.blood} 35%, ${colors.bloodDeep} 75%)`, opacity: flash, mixBlendMode: 'screen'}} />
     </AbsoluteFill>
   );
 };

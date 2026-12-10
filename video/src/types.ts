@@ -1,4 +1,4 @@
-export type Item = {title: string; text?: string};
+export type Item = {title: string; text?: string; from?: 'me' | 'them'};
 
 export type SceneType =
   | 'title'
@@ -11,6 +11,8 @@ export type SceneType =
   | 'grid'
   | 'steps'
   | 'callout'
+  | 'note'
+  | 'chat'
   | 'outro';
 
 export type SceneData = {
@@ -23,7 +25,7 @@ export type SceneData = {
   eyebrow?: string;
   big?: string;
   small?: string;
-  /** Words (case-insensitive) painted gold in a statement. */
+  /** Words (case-insensitive) painted red in a statement. */
   highlight?: string[];
   heading?: string;
   compact?: boolean;
@@ -34,7 +36,7 @@ export type SceneData = {
   prefix?: string;
   suffix?: string;
   label?: string;
-  tone?: 'action' | 'truth' | 'warning';
+  tone?: 'warning' | 'secret' | 'rule';
   nextLabel?: string;
   nextTitle?: string;
 };

@@ -1,10 +1,11 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {GOLD, colors, fonts, goldText} from '../brand';
+import {BLOOD, colors, fonts, bloodText} from '../brand';
+import {flicker} from '../components/Background';
 import {focusIn, rise, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 
-/** Episode title: big condensed type that focus-pulls in, last word in gold. */
+/** Episode title: engraved serif that focus-pulls in out of the dark, last word in red. */
 export const TitleScene: React.FC<SceneProps> = (p) => {
   const {data} = p.scene;
   const frame = useCurrentFrame();
@@ -25,8 +26,8 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
           fontSize: 640,
           lineHeight: 1,
           color: 'transparent',
-          WebkitTextStroke: `3px ${colors.gold}`,
-          opacity: 0.14 * title,
+          WebkitTextStroke: `3px ${colors.blood}`,
+          opacity: 0.16 * title * flicker(frame),
           transform: `translateY(${interpolate(frame, [0, 300], [30, -30], {extrapolateRight: 'clamp'})}px)`,
         }}
       >
@@ -37,8 +38,8 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
           <span
             style={{
               display: 'inline-block',
-              border: `2px solid ${colors.gold}`,
-              color: colors.gold,
+              border: `2px solid ${colors.blood}`,
+              color: colors.blood,
               fontFamily: fonts.body,
               fontWeight: 600,
               fontSize: 28,
@@ -57,26 +58,27 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
           ...focusIn(title, 16, 0.08),
           transformOrigin: 'left center',
           margin: '34px 0 0',
-          fontFamily: fonts.display,
-          fontWeight: 400,
-          fontSize: 158,
-          lineHeight: 1.0,
-          letterSpacing: 2 + (1 - title) * 24,
+          fontFamily: fonts.title,
+          fontWeight: 700,
+          fontSize: 132,
+          lineHeight: 1.08,
+          letterSpacing: 3 + (1 - title) * 24,
+          textShadow: `0 0 40px rgba(0,0,0,0.9)`,
           textTransform: 'uppercase',
           color: colors.ink,
           maxWidth: 1350,
         }}
       >
         {words.map((w, i) => (
-          <span key={i} style={i === words.length - 1 ? goldText : undefined}>
+          <span key={i} style={i === words.length - 1 ? bloodText : undefined}>
             {w}
             {i < words.length - 1 ? ' ' : ''}
           </span>
         ))}
       </h1>
-      <div style={{height: 8, width: 300 * bar, background: GOLD, borderRadius: 4, margin: '38px 0 30px', boxShadow: `0 0 20px ${colors.gold}`}} />
+      <div style={{height: 8, width: 300 * bar, background: BLOOD, borderRadius: 4, margin: '38px 0 30px', boxShadow: `0 0 20px ${colors.blood}`}} />
       {data.subtitle ? (
-        <div style={{...rise(sub), fontFamily: fonts.heading, fontWeight: 600, fontSize: 42, color: colors.muted, maxWidth: 1200}}>
+        <div style={{...rise(sub), fontFamily: fonts.quote, fontStyle: 'italic', fontSize: 50, color: colors.muted, maxWidth: 1200, lineHeight: 1.3}}>
           {data.subtitle}
         </div>
       ) : null}

@@ -7,19 +7,20 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .episode import Episode
-from .sfx import STEP_NOTES
+from .sfx import TOLL_NOTES
 
 FPS = 30
 WIDTH, HEIGHT = 1920, 1080
-INTRO_SECONDS = 3.0      # cinematic logo sting before the first scene
-INTRO_HIT_FRAME = 30     # the logo slams in here (the riser builds into it)
-END_CARD_SECONDS = 5.0   # subscribe end card after the last scene
-LEAD_SECONDS = 0.45      # a scene appears this long before its first word
-TAIL_SECONDS = 1.5       # hold the last scene after the voice ends
+INTRO_SECONDS = 3.5      # the flickering logo sting before the first scene
+INTRO_HIT_FRAME = 42     # the logo slams in here (the riser builds into it)
+END_CARD_SECONDS = 6.0   # subscribe end card after the last scene
+LEAD_SECONDS = 0.5       # a scene appears this long before its first word
+TAIL_SECONDS = 2.0       # hold the last scene after the voice ends (let the dread sit)
 COUNT_FRAMES = 50        # how long a ``number`` scene counts up
 SFX_VOLUME = {
-    "boom": 0.6, "impact": 0.42, "hit": 0.32, "whoosh": 0.26, "riser": 0.3, "swell": 0.3,
-    **{f"step{i}": 0.34 for i in range(len(STEP_NOTES))},
+    "boom": 0.62, "impact": 0.42, "hit": 0.3, "whoosh": 0.22, "riser": 0.3, "stinger": 0.5,
+    "heartbeat": 0.5, "whisper": 0.3, "ping": 0.3, "type": 0.34,
+    **{f"toll{i}": 0.32 for i in range(len(TOLL_NOTES))},
 }
 
 
@@ -63,24 +64,33 @@ def scene_sfx(stype: str, frm: int, beats: list[int], reveals: list[int], durati
     """The sound design for one scene (``frm`` is its first frame on the video timeline)."""
     out: list[dict] = []
     if stype == "title":
-        out.append(_sfx("impact", frm + 10))
+        out += [_sfx("impact", frm + 10), _sfx("heartbeat", frm + 40)]
     elif stype == "statement":
         out.append(_sfx("hit", frm + 8))
     elif stype == "quote":
-        out.append(_sfx("swell", frm))
+        out.append(_sfx("whisper", frm))
     elif stype == "outro":
         # the closing line slams in on the second beat (same rule as OutroScene.tsx)
         title_at = min(beats[1] if len(beats) > 1 else 50, max(20, duration - 70))
-        out += [_sfx("swell", frm), _sfx("impact", frm + title_at)]
+        out += [_sfx("whisper", frm), _sfx("impact", frm + title_at)]
     elif stype == "number":
-        out += [_sfx("riser", frm + 10 + COUNT_FRAMES - 30), _sfx("impact", frm + 10 + COUNT_FRAMES)]
+        out += [_sfx("riser", frm + 10 + COUNT_FRAMES - 42), _sfx("impact", frm + 10 + COUNT_FRAMES)]
     elif stype == "callout":
-        out.append(_sfx("impact", frm + 4))
+        # the text lands on the second beat (same rule as CalloutScene.tsx)
+        hit = min(beats[1] if len(beats) > 1 else 16, max(16, duration - 90))
+        out.append(_sfx("stinger", frm + hit))
+    elif stype == "contrast":
+        out.append(_sfx("heartbeat", frm + 6))
     for i, r in enumerate(reveals):
         if stype == "punch":
-            out.append(_sfx("impact", frm + r))
+            # every line hits; the last one is the scare
+            out.append(_sfx("stinger" if i == len(reveals) - 1 else "impact", frm + r))
         elif stype == "steps":
-            out.append(_sfx(f"step{min(i, len(STEP_NOTES) - 1)}", frm + r))
+            out.append(_sfx(f"toll{min(i, len(TOLL_NOTES) - 1)}", frm + r))
+        elif stype == "note":
+            out += [_sfx("type", frm + r + k * 3) for k in range(3)]
+        elif stype == "chat":
+            out.append(_sfx("ping", frm + r))
         else:
             out.append(_sfx("hit", frm + r))
     return out
@@ -100,7 +110,7 @@ def build(episode: Episode, beat_times: list[float], media: Media) -> dict:
         starts[k] = max(starts[k], starts[k - 1] + 1.0)
     end_of_voice = max(media.voice_duration, beat_times[-1] + 1.0) + TAIL_SECONDS
 
-    sfx = [_sfx("riser", INTRO_HIT_FRAME - 30), _sfx("boom", INTRO_HIT_FRAME), _sfx("whoosh", intro - 10)]
+    sfx = [_sfx("riser", INTRO_HIT_FRAME - 42), _sfx("boom", INTRO_HIT_FRAME), _sfx("whoosh", intro - 10)]
     scenes = []
     for k, scene in enumerate(episode.scenes):
         start = starts[k]
@@ -118,7 +128,7 @@ def build(episode: Episode, beat_times: list[float], media: Media) -> dict:
 
     body_end = intro + f(end_of_voice)
     total = body_end + f(END_CARD_SECONDS)
-    sfx += [_sfx("riser", body_end - 30), _sfx("boom", body_end)]
+    sfx += [_sfx("riser", body_end - 42), _sfx("boom", body_end)]
     return {
         "episode": {
             "id": episode.id, "series": episode.series, "title": episode.title,
@@ -142,5 +152,6 @@ def _sfx(name: str, frame: int) -> dict:
 
 def write(props: dict, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(props, ensure_ascii=False, indent=2), encoding="utf-8")
+    # ASCII-escaped, so the renderer reads it the same way on every platform
+    path.write_text(json.dumps(props, ensure_ascii=True, indent=2), encoding="utf-8")
     return path

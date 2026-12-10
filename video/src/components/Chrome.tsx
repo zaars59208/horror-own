@@ -1,10 +1,10 @@
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {CHANNEL, GOLD, colors, fonts} from '../brand';
+import {CHANNEL, BLOOD, colors, fonts} from '../brand';
 import {EpisodeProps} from '../types';
 import {Logo} from './Logo';
 import {useEnter} from './anim';
 
-/** Header (episode tag + channel mark) and the glowing progress bar. */
+/** Header (episode tag + channel mark) and the thin red progress bar. */
 export const Chrome: React.FC<{props: EpisodeProps}> = ({props}) => {
   const frame = useCurrentFrame();
   const start = props.introFrames;
@@ -29,10 +29,10 @@ export const Chrome: React.FC<{props: EpisodeProps}> = ({props}) => {
       >
         <span
           style={{
-            border: `2px solid ${colors.gold}`,
-            color: colors.gold,
+            border: `2px solid ${colors.blood}`,
+            color: colors.blood,
             fontFamily: fonts.display,
-            padding: '4px 16px',
+            padding: '2px 14px',
             borderRadius: 6,
             fontSize: 24,
             letterSpacing: 3,
@@ -44,7 +44,7 @@ export const Chrome: React.FC<{props: EpisodeProps}> = ({props}) => {
           {props.episode.series}
         </span>
         <span style={{color: colors.faint}}>/</span>
-        <span>{props.episode.title}</span>
+        <span style={{fontFamily: fonts.quote, fontStyle: 'italic', fontSize: 27}}>{props.episode.title}</span>
       </div>
       <div
         style={{
@@ -54,9 +54,10 @@ export const Chrome: React.FC<{props: EpisodeProps}> = ({props}) => {
           display: 'flex',
           alignItems: 'center',
           gap: 14,
-          fontFamily: fonts.display,
-          fontSize: 32,
-          letterSpacing: 3,
+          fontFamily: fonts.title,
+          fontWeight: 700,
+          fontSize: 30,
+          letterSpacing: 4,
           textTransform: 'uppercase',
           color: colors.ink,
         }}
@@ -64,13 +65,13 @@ export const Chrome: React.FC<{props: EpisodeProps}> = ({props}) => {
         <Logo size={54} />
         {CHANNEL}
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 6, background: 'rgba(255,255,255,0.07)'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, background: 'rgba(255,255,255,0.05)'}}>
         <div
           style={{
             height: '100%',
             width: `${progress * 100}%`,
-            background: GOLD,
-            boxShadow: `0 0 18px ${colors.gold}, 0 0 4px ${colors.goldLight}`,
+            background: BLOOD,
+            boxShadow: `0 0 14px ${colors.blood}, 0 0 3px ${colors.bloodLight}`,
           }}
         />
       </div>

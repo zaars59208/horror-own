@@ -1,183 +1,201 @@
 {
   "id": "S01E01",
-  "series": "Mindset Mastery",
-  "title": "Discipline Beats Motivation",
-  "subtitle": "Why the strongest people don't wait to feel ready",
-  "next": {
-    "id": "S01E02",
-    "title": "Why Can't You Stop Thinking About Them?"
-  },
+  "series": "Stories After Midnight",
+  "title": "The Third Knock",
+  "subtitle": "The cabin came with four rules. I almost broke the last one.",
+  "next": {"id": "S01E02", "title": "The Lighthouse Log"},
   "scenes": [
     {
       "id": "welcome",
       "type": "title",
       "data": {
         "kicker": "Episode 1",
-        "title": "Discipline Beats Motivation",
-        "subtitle": "Why the strongest people don't wait to feel ready"
+        "title": "The Third Knock",
+        "subtitle": "The cabin came with four rules. I almost broke the last one."
       },
       "narration": [
-        "Let me tell you something nobody told me when I was starting out.",
-        "Motivation will not get you where you want to go. Discipline will."
+        "Some places are cheap because they're old. Some places are cheap because they're far from everything. And some places are cheap because of what happens there after three in the morning.",
+        "This is the story of a cabin by a lake, a list of rules in a kitchen drawer, and the night I heard my mother's voice outside the door. Turn the lights down. Let's begin."
       ]
     },
     {
-      "id": "the_guest",
+      "id": "before_we_begin",
       "type": "statement",
       "data": {
-        "eyebrow": "The hard truth",
-        "big": "Motivation is a guest",
-        "highlight": ["guest"],
-        "small": "It shows up when it wants, and it leaves without warning."
+        "eyebrow": "Before we begin",
+        "big": "Some doors should stay shut",
+        "highlight": ["shut"],
+        "small": "What you're about to hear happened over five nights, one October, on Larkspur Lake."
       },
       "narration": [
-        "Here is the hard truth. Motivation is a guest.",
-        "It shows up when it wants to, and it leaves without saying goodbye. If your dreams depend on a guest, your dreams will wait at the door."
+        "I was twenty-six, broke, and trying to finish a book I had been promising myself for three years. I needed somewhere quiet. Somewhere nobody would bother me.",
+        "I found it. And I want you to know, before we go any further, that I did everything right. Almost everything."
       ]
     },
     {
-      "id": "the_rule",
-      "type": "punch",
-      "data": {
-        "items": [
-          {"title": "Wake up."},
-          {"title": "Show up."},
-          {"title": "Never give up."}
-        ]
-      },
-      "narration": [
-        "Discipline is different. Discipline lives with you. And it only asks three things.",
-        "Wake up.",
-        "Show up.",
-        "And never, ever give up."
-      ]
-    },
-    {
-      "id": "the_difference",
-      "type": "contrast",
-      "data": {
-        "heading": "The real difference",
-        "items": [
-          {"title": "Most people", "text": "Wait until they feel ready"},
-          {"title": "The few", "text": "Start before they feel ready"}
-        ]
-      },
-      "narration": [
-        "So what separates the people who make it from everyone else?",
-        "Most people wait. They wait until they feel ready, until the timing is perfect, until the fear is gone.",
-        "The few who win start before they feel ready. They start scared. They start tired. But they start."
-      ]
-    },
-    {
-      "id": "habit",
-      "type": "quote",
-      "data": {
-        "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
-        "author": "Will Durant",
-        "role": "summarising Aristotle"
-      },
-      "narration": [
-        "The writer Will Durant, summarising Aristotle, put it perfectly.",
-        "We are what we repeatedly do. Excellence, then, is not an act, but a habit."
-      ]
-    },
-    {
-      "id": "one_percent",
+      "id": "the_rent",
       "type": "number",
       "data": {
-        "eyebrow": "Do the maths",
-        "value": 37.8,
-        "decimals": 1,
-        "suffix": "x",
-        "label": "better in one year",
-        "small": "Improve just 1% every day: 1.01 to the power of 365 is about 37.8."
+        "eyebrow": "The listing",
+        "prefix": "$",
+        "value": 400,
+        "label": "a month",
+        "small": "A furnished cabin on the lake. Utilities included. No neighbors for miles."
       },
       "narration": [
-        "And habits compound. Get just one percent better every single day, and in one year you are not one percent better.",
-        "You are nearly thirty-eight times better. That is the power of showing up."
+        "The listing said four hundred dollars a month. A furnished cabin on a lake, two hours from the nearest town, utilities included.",
+        "I read it three times, waiting for the catch. There wasn't one. Not in the listing, anyway."
       ]
     },
     {
-      "id": "how_to",
+      "id": "the_rules",
+      "type": "note",
+      "data": {
+        "heading": "Found in the kitchen drawer",
+        "items": [
+          {"title": "1. Lock the door before dark."},
+          {"title": "2. Never open the curtains facing the lake at night."},
+          {"title": "3. If someone knocks after 3 AM, count the knocks."},
+          {"title": "4. If there are three, do not answer. Whatever it sounds like."}
+        ]
+      },
+      "narration": [
+        "The landlord never came to meet me. The key was under a stone by the porch, just like his email said. And in the kitchen drawer, under a stack of old takeout menus, was a single sheet of paper, typed on a typewriter.",
+        "Rule one. Lock the door before dark. Fine. I grew up in the city. I lock everything.",
+        "Rule two. Never open the curtains facing the lake at night. A little strange. But that whole wall was glass, and I figured it was about keeping the heat in.",
+        "Rule three. If someone knocks after three in the morning, count the knocks.",
+        "And rule four. If there are three, do not answer. Whatever it sounds like. I laughed when I read that one. I actually laughed out loud, alone in that kitchen."
+      ]
+    },
+    {
+      "id": "first_nights",
       "type": "steps",
       "data": {
-        "heading": "Build discipline in 4 steps",
+        "heading": "The first four nights",
         "steps": [
-          {"title": "Start tiny", "text": "Two minutes is enough to begin"},
-          {"title": "Same time", "text": "Attach it to your daily routine"},
-          {"title": "Track it", "text": "Mark every day you show up"},
-          {"title": "Never miss twice", "text": "One slip is human, two is a habit"}
+          {"title": "Night 1", "text": "Nothing. Just the wind."},
+          {"title": "Night 2", "text": "Footsteps on the porch."},
+          {"title": "Night 3", "text": "One knock. 3:17 AM."},
+          {"title": "Night 4", "text": "Two knocks. Closer together."}
         ]
       },
       "narration": [
-        "So how do you actually build discipline? Four steps.",
-        "Step one: start tiny. Two minutes is enough. The goal is to show up, not to be perfect.",
-        "Step two: do it at the same time every day, so it becomes part of who you are.",
-        "Step three: track it. Mark every day you show up, and watch the chain grow.",
-        "And step four: never miss twice. Missing once is human. Missing twice is the start of a new habit."
+        "Those first few nights, I wrote everything down. Partly for the book. Partly, I think, because some part of me already knew.",
+        "Night one. Nothing. Just wind in the pines and the water lapping at the dock.",
+        "Night two. Footsteps on the porch, a little after three. Slow and heavy. They walked up to the door, and stopped, and stayed there. I didn't sleep.",
+        "Night three. A single knock, at exactly three seventeen. Then nothing, for the rest of the night.",
+        "Night four. Two knocks, closer together, like whoever it was had started to lose patience. That was the night I stopped laughing about rule four."
       ]
     },
     {
-      "id": "rewards",
-      "type": "bullets",
+      "id": "the_voice",
+      "type": "quote",
       "data": {
-        "heading": "What discipline gives you",
-        "items": [
-          {"title": "Self-respect", "text": "You keep the promises you make to yourself"},
-          {"title": "Momentum", "text": "Small wins stack into big ones"},
-          {"title": "Freedom", "text": "Your progress no longer depends on your mood"}
-        ]
+        "text": "Sweetheart, it's freezing out here. Open the door.",
+        "author": "The voice on the porch",
+        "role": "Night 5 · 3:17 AM"
       },
       "narration": [
-        "And here is what you get in return.",
-        "Self-respect. Because you become someone who keeps the promises you make to yourself.",
-        "Momentum. Every small win makes the next one easier.",
-        "And freedom. Your progress no longer depends on how you feel that day."
+        "On the fifth night, I woke up at three sixteen. I don't know why. I was just awake, sitting up in the dark, listening.",
+        "Then I heard it, right outside the door. Sweetheart, it's freezing out here. Open the door.",
+        "It was my mother's voice. Not something like it. Hers. The way she says sweetheart when she's tired and worried. I was halfway to the door before I remembered that she lived four hundred miles away."
       ]
     },
     {
-      "id": "daily_four",
+      "id": "the_texts",
+      "type": "chat",
+      "data": {
+        "heading": "Mom",
+        "items": [
+          {"title": "Mom? Are you outside the cabin right now?", "from": "me"},
+          {"title": "What? No, honey. I'm in bed. It's 3am.", "from": "them"},
+          {"title": "Someone's at my door. They sound exactly like you.", "from": "me"},
+          {"title": "Do not open that door.", "from": "them"}
+        ]
+      },
+      "narration": [
+        "My hands were shaking so badly I could barely type. I texted her.",
+        "Mom, are you outside the cabin right now?",
+        "The answer came back almost straight away. What? No, honey. I'm in bed. It's three a.m.",
+        "I wrote back: someone is at my door. They sound exactly like you.",
+        "And she sent back five words. Do not open that door."
+      ]
+    },
+    {
+      "id": "three_knocks",
+      "type": "punch",
+      "data": {
+        "heading": "3:17 AM",
+        "items": [
+          {"title": "Knock."},
+          {"title": "Knock."},
+          {"title": "Knock."}
+        ]
+      },
+      "narration": [
+        "I put the phone face down on the floor. Outside, the voice had stopped talking. For a long time there was nothing. Just my heartbeat, and the wind.",
+        "Then it knocked. Once.",
+        "Twice. Slower this time, as if it was listening for me.",
+        "And a third time, so hard the door shook in its frame. Then my mother's voice, right up against the wood, whispered: I know you're awake."
+      ]
+    },
+    {
+      "id": "the_morning",
       "type": "grid",
       "data": {
-        "heading": "Your daily non-negotiables",
+        "heading": "What I found in the morning",
         "items": [
-          {"title": "Move", "text": "Train your body"},
-          {"title": "Learn", "text": "Feed your mind"},
-          {"title": "Build", "text": "Work on your goal"},
-          {"title": "Reflect", "text": "Review your day"}
+          {"title": "Scratches", "text": "On the outside of the door. Five thin lines, at the height of my face."},
+          {"title": "Footprints", "text": "Wet and bare, coming up from the lake. None going back."},
+          {"title": "My phone", "text": "The texts were still there. The number wasn't Mom's."}
         ]
       },
       "narration": [
-        "If you are not sure where to start, pick from these four daily non-negotiables.",
-        "Move. Train your body, even for ten minutes.",
-        "Learn. Feed your mind with one page, one lesson, one idea.",
-        "Build. Do one thing that moves your biggest goal forward.",
-        "And reflect. Before you sleep, ask yourself: did I show up today?"
+        "I didn't close my eyes again that night. When the sun came up, I made myself open the door.",
+        "There were scratches on the outside of it. Deep ones. Five thin lines, over and over, right at the height of my face.",
+        "There were footprints on the porch. Wet, bare footprints, coming up the steps from the lake. None going back.",
+        "And when I picked up my phone, the messages were still there. But the number I had been texting wasn't my mother's. I had never seen it before. When I called it, a recording said it had been disconnected for eleven years."
       ]
     },
     {
-      "id": "challenge",
+      "id": "rule_five",
       "type": "callout",
       "data": {
-        "tone": "action",
-        "title": "Your challenge",
-        "text": "Pick one small habit. Do it today. Then do it again tomorrow."
+        "tone": "rule",
+        "title": "A new line on the sheet",
+        "text": "5. Thank you for not answering. The last tenant did."
       },
       "narration": [
-        "So here is your challenge. Pick one small habit. Do it today. Then do it again tomorrow. Do not wait to feel like it."
+        "I packed the car in ten minutes. But before I left, I opened the kitchen drawer one last time. I think I needed to see the rules again, to prove to myself I hadn't imagined all of it.",
+        "There was a fifth rule now, typed on the same typewriter, at the very bottom of the page. It said: thank you for not answering. The last tenant did."
+      ]
+    },
+    {
+      "id": "what_i_know",
+      "type": "contrast",
+      "data": {
+        "heading": "Two years later",
+        "items": [
+          {"title": "What I tell myself", "text": "It was a prank"},
+          {"title": "What I know", "text": "It learned her voice"}
+        ]
+      },
+      "narration": [
+        "It has been two years. I finished the book in a small apartment in the city, with neighbors on every side and a door that opens onto a bright hallway.",
+        "Most days, I tell myself it was a prank. A cruel local kid, a recording, a burner phone.",
+        "But I know what I heard. It wasn't a recording. It had learned her voice. And it knew exactly which word she uses when she's worried about me."
       ]
     },
     {
       "id": "outro",
       "type": "outro",
       "data": {
-        "title": "Your move.",
-        "nextLabel": "Next episode",
-        "nextTitle": "Why Can't You Stop Thinking About Them?"
+        "title": "Count the knocks",
+        "nextLabel": "Next time"
       },
       "narration": [
-        "In the next episode, we'll talk about why you can't stop thinking about someone, and how to get your mind back.",
-        "Until then, remember: you do not need to feel ready. You just need to begin. Your move."
+        "So if you ever find a cabin that's a little too cheap, on a lake that's a little too quiet, check the kitchen drawer before you unpack. And if someone knocks after three in the morning...",
+        "Count the knocks. Thank you for listening in the dark. Sleep well. If you can."
       ]
     }
   ]

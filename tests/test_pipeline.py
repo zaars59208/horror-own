@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pipeline import align, episode, music, sync, timeline
+from pipeline import align, episode, music, sfx, sync, timeline
 
 
 def words_for(text: str, start: float = 0.0, step: float = 0.4) -> list[align.Word]:
@@ -89,16 +89,20 @@ def test_timeline_build_is_consistent():
     assert props["durationInFrames"] > scenes[-1]["from"] + scenes[-1]["durationInFrames"]
 
 
-def test_motivational_scene_rules():
+def test_horror_scene_rules():
     base = {"id": "S01E02", "title": "t", "scenes": []}
     def check(stype, data):
         raw = dict(base, scenes=[{"id": "s", "type": stype, "data": data, "narration": ["a"]}])
         return episode.validate(raw)
-    assert check("punch", {"items": [{"title": "Wake up."}]}) == []
+    assert check("punch", {"items": [{"title": "Knock."}]}) == []
     assert any("exactly 2" in p for p in check("contrast", {"items": [{"title": "a"}]}))
     assert any("must be a number" in p for p in check("number", {"value": "37"}))
-    assert any("tone" in p for p in check("callout", {"title": "x", "text": "y", "tone": "tip"}))
-    assert check("quote", {"text": "Keep going.", "author": "Someone"}) == []
+    assert any("tone" in p for p in check("callout", {"title": "x", "text": "y", "tone": "action"}))
+    assert check("callout", {"title": "x", "text": "y", "tone": "secret"}) == []
+    assert check("quote", {"text": "Open the door.", "author": "The voice"}) == []
+    assert check("note", {"items": [{"title": "1. Lock the door."}]}) == []
+    assert check("chat", {"items": [{"title": "hi", "from": "me"}, {"title": "who is this"}]}) == []
+    assert any("from must be" in p for p in check("chat", {"items": [{"title": "hi", "from": "mom"}]}))
 
 
 def test_sound_design_cues():
@@ -106,11 +110,20 @@ def test_sound_design_cues():
     times = [1.0 + 3.0 * i for i in range(len(les.all_beats))]
     props = timeline.build(les, times, timeline.Media(voice="run/voice.wav", voice_duration=times[-1] + 3))
     names = [s["src"].split("/")[-1] for s in props["sfx"]]
-    assert {"boom.wav", "impact.wav", "whoosh.wav", "step0.wav", "swell.wav"} <= set(names)
+    assert {"boom.wav", "impact.wav", "whoosh.wav", "toll0.wav", "whisper.wav", "stinger.wav",
+            "ping.wav", "type.wav", "heartbeat.wav"} <= set(names)
+    assert all(n[:-4] in sfx.EFFECTS for n in names)
     assert all(0 <= s["from"] < props["durationInFrames"] for s in props["sfx"])
     punch = next(s for s in props["scenes"] if s["type"] == "punch")
-    impacts = {s["from"] for s in props["sfx"] if s["src"].endswith("impact.wav")}
-    assert all(punch["from"] + r in impacts for r in punch["reveals"])
+    hits = {s["from"]: s["src"].split("/")[-1] for s in props["sfx"] if s["src"].endswith(("impact.wav", "stinger.wav"))}
+    assert [hits.get(punch["from"] + r) for r in punch["reveals"]] == ["impact.wav", "impact.wav", "stinger.wav"]
+
+
+def test_effects_are_clean():
+    for name, fn in sfx.EFFECTS.items():
+        x = fn()
+        assert 0.2 < np.abs(x).max() <= 0.95, name
+        assert np.isfinite(x).all(), name
 
 
 def test_score_length_and_ducking():
@@ -122,4 +135,6 @@ def test_score_length_and_ducking():
     assert len(x) == int(16.0 * r)
     assert np.abs(x).max() < 1.0
     rms = lambda a, b: np.sqrt(np.mean(x[int(a * r) : int(b * r)] ** 2))
-    assert rms(7.0, 9.5) < 0.6 * rms(11.0, 11.9)  # quieter while the voice speaks
+    assert rms(7.0, 9.5) < 0.6 * rms(10.4, 10.9)  # quieter while the voice speaks
+    assert rms(11.3, 11.95) < 0.01 * rms(10.4, 10.9)  # the drop: silence before the end card
+    assert rms(12.2, 13.0) > 0.2 * rms(10.4, 10.9)  # ...then the end card hits

@@ -4,7 +4,7 @@ import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {SceneHeading, glass} from './Heading';
 
-const ACCENTS = [colors.gold, colors.orange, colors.goldLight, colors.ember];
+const ACCENTS = [colors.blood, colors.rust, colors.bloodLight, colors.ember];
 
 /** Cards that pop in one at a time; the newest one glows. */
 export const GridScene: React.FC<SceneProps> = (p) => {

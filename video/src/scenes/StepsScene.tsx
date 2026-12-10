@@ -1,5 +1,5 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {GOLD, colors, fonts} from '../brand';
+import {BLOOD, colors, fonts} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {SceneHeading, glass} from './Heading';
@@ -34,7 +34,7 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
             background: colors.line,
           }}
         >
-          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 3, background: GOLD, boxShadow: `0 0 18px ${colors.gold}`}} />
+          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 3, background: BLOOD, boxShadow: `0 0 18px ${colors.blood}`}} />
         </div>
         {steps.map((step, i) => {
           const s = spring({frame: frame - reveals[i], fps, config: {damping: 14}});
@@ -48,14 +48,14 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
                   width: 98,
                   height: 98,
                   borderRadius: '50%',
-                  background: lit ? GOLD : colors.bg,
-                  border: `4px solid ${lit ? colors.goldLight : colors.cardBorder}`,
-                  color: lit ? '#170E02' : colors.faint,
+                  background: lit ? BLOOD : colors.bg,
+                  border: `4px solid ${lit ? colors.bloodLight : colors.cardBorder}`,
+                  color: lit ? colors.ink : colors.faint,
                   display: 'grid',
                   placeItems: 'center',
                   fontFamily: fonts.display,
                   fontSize: 48,
-                  boxShadow: active ? `0 0 0 12px ${colors.gold}26, 0 0 40px ${colors.gold}` : 'none',
+                  boxShadow: active ? `0 0 0 12px ${colors.blood}26, 0 0 40px ${colors.blood}` : 'none',
                   transform: `scale(${0.8 + 0.2 * s})`,
                 }}
               >
@@ -73,7 +73,7 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
                   boxSizing: 'border-box',
                 }}
               >
-                <div style={{fontFamily: fonts.display, fontSize: 44, textTransform: 'uppercase', letterSpacing: 1, color: active ? colors.goldLight : colors.ink}}>
+                <div style={{fontFamily: fonts.display, fontSize: 44, textTransform: 'uppercase', letterSpacing: 1, color: active ? colors.bloodLight : colors.ink}}>
                   {step.title}
                 </div>
                 {step.text ? (

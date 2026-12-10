@@ -7,8 +7,10 @@ import {IntroSting} from './components/IntroSting';
 import {fonts} from './brand';
 import {BulletsScene} from './scenes/BulletsScene';
 import {CalloutScene} from './scenes/CalloutScene';
+import {ChatScene} from './scenes/ChatScene';
 import {ContrastScene} from './scenes/ContrastScene';
 import {GridScene} from './scenes/GridScene';
+import {NoteScene} from './scenes/NoteScene';
 import {NumberScene} from './scenes/NumberScene';
 import {OutroScene} from './scenes/OutroScene';
 import {PunchScene} from './scenes/PunchScene';
@@ -29,6 +31,8 @@ const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   grid: GridScene,
   steps: StepsScene,
   callout: CalloutScene,
+  note: NoteScene,
+  chat: ChatScene,
   outro: OutroScene,
 };
 

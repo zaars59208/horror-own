@@ -1,48 +1,58 @@
-import {loadFont as loadAnton} from '@remotion/google-fonts/Anton';
-import {loadFont as loadMontserrat} from '@remotion/google-fonts/Montserrat';
+import {loadFont as loadOswald} from '@remotion/google-fonts/Oswald';
+import {loadFont as loadCinzel} from '@remotion/google-fonts/Cinzel';
 import {loadFont as loadInter} from '@remotion/google-fonts/Inter';
-import {loadFont as loadPlayfair} from '@remotion/google-fonts/PlayfairDisplay';
+import {loadFont as loadFell} from '@remotion/google-fonts/IMFellEnglish';
+import {loadFont as loadElite} from '@remotion/google-fonts/SpecialElite';
 
-const anton = loadAnton('normal', {weights: ['400'], subsets: ['latin']});
-const montserrat = loadMontserrat('normal', {weights: ['600', '700', '800'], subsets: ['latin']});
-const inter = loadInter('normal', {weights: ['400', '500', '600'], subsets: ['latin']});
-const playfair = loadPlayfair('italic', {weights: ['500', '600'], subsets: ['latin']});
+// One weight each on purpose: every weight asked for in the scenes resolves to these faces.
+const oswald = loadOswald('normal', {weights: ['600'], subsets: ['latin']});
+const cinzel = loadCinzel('normal', {weights: ['700'], subsets: ['latin']});
+const inter = loadInter('normal', {weights: ['400', '500', '600', '700', '800'], subsets: ['latin']});
+const fell = loadFell('italic', {weights: ['400'], subsets: ['latin']});
+loadFell('normal', {weights: ['400'], subsets: ['latin']});
+const elite = loadElite('normal', {weights: ['400'], subsets: ['latin']});
 
 export const fonts = {
-  /** Tall, condensed impact type for the big lines. */
-  display: anton.fontFamily,
-  heading: montserrat.fontFamily,
+  /** Tall, condensed type for the big lines and scares. */
+  display: oswald.fontFamily,
+  /** Engraved, old-poster serif for titles and the channel name. */
+  title: cinzel.fontFamily,
+  heading: inter.fontFamily,
   body: inter.fontFamily,
-  /** Elegant italic serif for quotes. */
-  quote: playfair.fontFamily,
+  /** Old-print italic for things people (or other things) say. */
+  quote: fell.fontFamily,
+  /** Typewriter, for notes and rules. */
+  type: elite.fontFamily,
 };
 
-/** Cinematic dark + gold palette. */
+/** Near-black, bone white and blood red. */
 export const colors = {
-  bg: '#08080B',
-  bgWarm: '#1A1009',
-  ink: '#F6F1E7',
-  muted: '#B3AA9C',
-  faint: '#6E685F',
-  line: 'rgba(255,255,255,0.10)',
-  card: 'rgba(255,255,255,0.045)',
-  cardBorder: 'rgba(255,255,255,0.09)',
-  gold: '#F5B83D',
-  goldLight: '#FFD978',
-  goldDeep: '#C98A17',
-  orange: '#F07A1A',
-  ember: '#E0452B',
-  steel: '#8C98A8',
-  danger: '#E5484D',
+  bg: '#060507',
+  bgCold: '#0C0E14',
+  ink: '#ECE4D6',
+  muted: '#A39A90',
+  faint: '#5F5852',
+  line: 'rgba(255,255,255,0.09)',
+  card: 'rgba(255,255,255,0.035)',
+  cardBorder: 'rgba(255,255,255,0.08)',
+  blood: '#C1121F',
+  bloodLight: '#FF4655',
+  bloodDeep: '#5E0B13',
+  rust: '#8A1C1C',
+  ember: '#7D2E2E',
+  fog: '#9FB3C8',
+  paper: '#D8CEB9',
+  steel: '#7C8794',
+  danger: '#E5303F',
 };
 
-/** The signature gold blend used for bars, rings, numbers and highlighted words. */
-export const GOLD = `linear-gradient(90deg, ${colors.goldLight}, ${colors.gold} 45%, ${colors.orange})`;
-export const GOLD_V = `linear-gradient(180deg, ${colors.goldLight} 0%, ${colors.gold} 50%, ${colors.orange} 100%)`;
+/** The signature blood blend used for bars, rings, numbers and highlighted words. */
+export const BLOOD = `linear-gradient(90deg, ${colors.bloodLight}, ${colors.blood} 50%, ${colors.rust})`;
+export const BLOOD_V = `linear-gradient(180deg, #FF6670 0%, ${colors.blood} 58%, #8E101C 100%)`;
 
-/** Gold gradient text (for spans and headings). */
-export const goldText: React.CSSProperties = {
-  backgroundImage: GOLD_V,
+/** Blood-red gradient text (for spans and headings). */
+export const bloodText: React.CSSProperties = {
+  backgroundImage: BLOOD_V,
   WebkitBackgroundClip: 'text',
   backgroundClip: 'text',
   color: 'transparent',
@@ -50,15 +60,15 @@ export const goldText: React.CSSProperties = {
 };
 
 /** Your channel. Change these two lines to rebrand every video. */
-export const CHANNEL = 'Rise Daily';
-export const TAGLINE = 'Discipline · Mindset · Growth';
+export const CHANNEL = 'Hollow Hours';
+export const TAGLINE = 'Stories for after midnight';
 
 /** Name label shown beside the facecam bubble when it first appears. */
-export const PRESENTER = {name: 'Zahid Khurshid', title: 'Motivational Speaker', seconds: 6};
+export const PRESENTER = {name: 'Zahid Khurshid', title: 'Your storyteller tonight', seconds: 6};
 
 export const SAFE = {top: 170, side: 150, bottom: 130, facecamReserve: 430};
 
 export const glow = (color: string, strength = 1) =>
   `0 0 ${24 * strength}px ${color}55, 0 0 ${70 * strength}px ${color}22`;
 
-export const shadow = '0 30px 80px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4)';
+export const shadow = '0 30px 80px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.5)';

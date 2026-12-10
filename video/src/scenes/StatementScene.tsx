@@ -1,17 +1,16 @@
-import {useCurrentFrame, useVideoConfig} from 'remotion';
-import {colors, fonts, goldText} from '../brand';
-import {beatAt, rise, slam, useEnter} from '../components/anim';
+import {useCurrentFrame} from 'remotion';
+import {colors, fonts, bloodText} from '../brand';
+import {beatAt, emerge, rise, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {Eyebrow} from './Heading';
 
 const clean = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
 
-/** One big line, word by word, each word landing hard. Highlighted words are gold. */
+/** One big line, word by word, each word surfacing out of the dark. Highlighted words bleed red. */
 export const StatementScene: React.FC<SceneProps> = (p) => {
   const {data, beats} = p.scene;
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
   const eyebrow = useEnter(2);
   const small = useEnter(Math.min(beatAt(beats, 1, 45), 70));
   const words = (data.big ?? '').split(' ');
@@ -24,7 +23,7 @@ export const StatementScene: React.FC<SceneProps> = (p) => {
           margin: 0,
           fontFamily: fonts.display,
           fontWeight: 400,
-          fontSize: 150,
+          fontSize: 140,
           lineHeight: 1.02,
           textTransform: 'uppercase',
           color: colors.ink,
@@ -32,8 +31,8 @@ export const StatementScene: React.FC<SceneProps> = (p) => {
         }}
       >
         {words.map((w, i) => {
-          const s = slam(frame, 8 + i * 5, fps);
-          const gold = highlight.has(clean(w));
+          const s = emerge(frame, 8 + i * 7);
+          const red = highlight.has(clean(w));
           return (
             <span
               key={i}
@@ -41,7 +40,7 @@ export const StatementScene: React.FC<SceneProps> = (p) => {
                 display: 'inline-block',
                 marginRight: '0.22em',
                 ...s,
-                ...(gold ? {...goldText, filter: `${s.filter} drop-shadow(0 0 24px ${colors.gold}66)`} : {}),
+                ...(red ? {...bloodText, filter: `${s.filter} drop-shadow(0 0 26px ${colors.blood}88)`} : {}),
               }}
             >
               {w}

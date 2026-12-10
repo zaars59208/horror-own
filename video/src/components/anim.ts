@@ -54,3 +54,24 @@ export const useExit = (duration: number, frames = 10) => {
 /** Beat start frame, or a fallback when the script has fewer beats. */
 export const beatAt = (beats: number[], index: number, fallback: number) =>
   beats[index] !== undefined ? beats[index] : fallback;
+
+/** Rises out of the dark: fades up from black and blur, drifting up slightly (slow, uneasy). */
+export const emerge = (frame: number, at: number, frames = 22): React.CSSProperties => {
+  const p = interpolate(frame - at, [0, frames], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.quad),
+  });
+  return {
+    opacity: p,
+    filter: `blur(${(1 - p) * 12}px) brightness(${0.4 + 0.6 * p})`,
+    transform: `translateY(${(1 - p) * 18}px) scale(${1.04 - 0.04 * p})`,
+  };
+};
+
+/** A few frames of horizontal glitch after `at`: returns a px offset (0 when calm). */
+export const glitchAt = (frame: number, at: number, strength = 18, frames = 8) => {
+  const t = frame - at;
+  if (t < 0 || t >= frames) return 0;
+  return (random(`gl${at}-${t}`) - 0.5) * 2 * strength * (1 - t / frames);
+};

@@ -1,15 +1,19 @@
-"""Cinematic sound effects, synthesised from scratch with NumPy.
+"""Horror sound design, synthesised from scratch with NumPy.
 
 No downloads and no licences to worry about: every effect is generated in the run. Drop your
 own files with the same names into ``video/public/sfx-custom/`` to replace them.
 
-  boom     deep "braam" hit for the intro logo and the end card
-  impact   punchy sub hit when a big line slams in
-  hit      soft, low thump for list reveals
-  whoosh   dark air sweep between scenes
-  riser    tension build into a hit
-  swell    warm, shimmering major chord for quotes and the outro
-  step0-5  rising pluck notes, one per step in a ``steps`` scene
+  boom       dissonant horror "braam" for the intro logo and the end card
+  impact     heavy sub hit when a big line slams in
+  hit        soft, low thud for reveals
+  whoosh     dark air sweep between scenes
+  riser      dissonant tension build into a hit
+  stinger    the jump scare: screeching string cluster on top of a hit
+  heartbeat  a slow lub-dub
+  whisper    breathy, wordless whisper in a big dark room
+  ping       an eerie, slightly out-of-tune message tone (chat scenes)
+  type       a typewriter key strike (note scenes)
+  toll0-5    a church bell, falling one step lower each time (steps scenes)
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ import numpy as np
 
 from .audio import RATE, write_wav
 
-_rng = np.random.default_rng(7)
+_rng = np.random.default_rng(13)
 
 
 def _t(seconds: float) -> np.ndarray:
@@ -48,9 +52,21 @@ def _lowpass(x: np.ndarray, cutoff: np.ndarray | float) -> np.ndarray:
     return y
 
 
+def _band(x: np.ndarray, low: np.ndarray | float, high: np.ndarray | float) -> np.ndarray:
+    """Crude band-pass: the difference of two low-passes."""
+    return _lowpass(x, high) - _lowpass(x, low)
+
+
 def _sweep(freq: np.ndarray) -> np.ndarray:
     """Sine whose frequency follows ``freq`` (Hz per sample)."""
     return np.sin(2 * np.pi * np.cumsum(freq) / RATE)
+
+
+def _saw(freq: np.ndarray | float, t: np.ndarray, harmonics: int = 12) -> np.ndarray:
+    """Band-limited sawtooth (sum of harmonics) with a time-varying frequency."""
+    freq = np.broadcast_to(np.asarray(freq, dtype=float), t.shape)
+    phase = 2 * np.pi * np.cumsum(freq) / RATE
+    return sum(np.sin(k * phase) / k for k in range(1, harmonics + 1))
 
 
 def _norm(x: np.ndarray, peak: float) -> np.ndarray:
@@ -73,11 +89,11 @@ def fft_convolve(x: np.ndarray, ir: np.ndarray, block: int = 1 << 17) -> np.ndar
     return out
 
 
-def _space(x: np.ndarray, seconds: float = 1.2, mix: float = 0.35) -> np.ndarray:
+def _space(x: np.ndarray, seconds: float = 1.2, mix: float = 0.35, dark: float = 4500) -> np.ndarray:
     """Cheap hall: convolve with a decaying noise burst and keep the dry signal in front."""
     ir_t = _t(seconds)
     ir = _rng.standard_normal(len(ir_t)) * np.exp(-ir_t * 5.5 / seconds)
-    ir = _lowpass(ir, 4500)
+    ir = _lowpass(ir, dark)
     wet = fft_convolve(x, ir)[: len(x) + len(ir) // 2]
     wet = _norm(wet, np.abs(x).max())
     out = np.zeros(len(wet))
@@ -86,76 +102,131 @@ def _space(x: np.ndarray, seconds: float = 1.2, mix: float = 0.35) -> np.ndarray
 
 
 def boom() -> np.ndarray:
-    t = _t(3.2)
-    sub = _sweep(70 * np.exp(-t * 1.3) + 32) * np.exp(-t * 1.1)
-    # "braam": a stack of detuned saw-ish tones, darkened and decaying
+    t = _t(3.6)
+    sub = _sweep(64 * np.exp(-t * 1.2) + 30) * np.exp(-t * 0.9)
+    # "braam" with a minor second and a tritone rubbing against the root: wrong on purpose
     brass = np.zeros_like(t)
-    for f in (55.0, 55.4, 82.4, 110.0, 110.7):
-        brass += sum(np.sin(2 * np.pi * f * k * t) / k ** 1.3 for k in range(1, 9))
-    brass = _lowpass(brass, 300 + 1400 * np.exp(-t * 2.5)) * np.exp(-t * 0.9)
-    click = _lowpass(_rng.standard_normal(len(t)), 2500) * np.exp(-t * 60)
-    x = 1.0 * sub + 0.35 * _norm(brass, 1) + 0.5 * _norm(click, 1)
-    x = _space(x * _env(len(t), 0.004, 1.2), 2.0, 0.25)
+    for f in (36.71, 73.42, 77.78, 103.83, 110.0, 146.83):
+        brass += _saw(f * (1 + 0.003 * np.sin(2 * np.pi * 0.7 * t)), t, 10)
+    brass = _lowpass(brass, 250 + 1100 * np.exp(-t * 1.8)) * np.exp(-t * 0.7)
+    click = _lowpass(_rng.standard_normal(len(t)), 2000) * np.exp(-t * 55)
+    x = 1.0 * sub + 0.45 * _norm(brass, 1) + 0.45 * _norm(click, 1)
+    x = _space(x * _env(len(t), 0.004, 1.4), 2.6, 0.32, dark=2500)
     return _norm(x, 0.9)
 
 
 def impact() -> np.ndarray:
-    t = _t(1.4)
-    sub = _sweep(95 * np.exp(-t * 9) + 40) * np.exp(-t * 3.2)
-    body = _lowpass(_rng.standard_normal(len(t)), 900) * np.exp(-t * 14)
+    t = _t(1.6)
+    sub = _sweep(90 * np.exp(-t * 8) + 36) * np.exp(-t * 2.8)
+    body = _lowpass(_rng.standard_normal(len(t)), 700) * np.exp(-t * 12)
     snap = _rng.standard_normal(len(t)) * np.exp(-t * 90)
-    x = sub + 0.6 * _norm(body, 1) + 0.25 * snap
-    x = _space(x * _env(len(t), 0.002, 0.4), 1.4, 0.3)
+    x = sub + 0.6 * _norm(body, 1) + 0.2 * snap
+    x = _space(x * _env(len(t), 0.002, 0.5), 1.8, 0.35, dark=3000)
     return _norm(x, 0.9)
 
 
 def hit() -> np.ndarray:
-    t = _t(0.5)
-    thump = _sweep(160 * np.exp(-t * 30) + 55) * np.exp(-t * 11)
-    tap = _lowpass(_rng.standard_normal(len(t)), 3000) * np.exp(-t * 70)
-    return _norm((thump + 0.35 * _norm(tap, 1)) * _env(len(t), 0.002, 0.15), 0.8)
+    t = _t(0.6)
+    thump = _sweep(140 * np.exp(-t * 28) + 48) * np.exp(-t * 10)
+    tap = _lowpass(_rng.standard_normal(len(t)), 1800) * np.exp(-t * 60)
+    x = (thump + 0.3 * _norm(tap, 1)) * _env(len(t), 0.002, 0.2)
+    return _norm(_space(x, 0.9, 0.25, dark=2500), 0.8)
 
 
 def whoosh() -> np.ndarray:
-    t = _t(0.7)
+    t = _t(0.9)
     noise = _rng.standard_normal(len(t))
     shape = np.sin(np.pi * t / t[-1])
-    x = _lowpass(noise, 200 + 2600 * shape ** 2) - _lowpass(noise, 120)
-    tone = _sweep(90 + 140 * shape) * 0.15
-    return _norm((x / np.abs(x).max() + tone) * shape ** 1.6, 0.7)
+    x = _lowpass(noise, 150 + 1600 * shape ** 2) - _lowpass(noise, 90)
+    tone = _sweep(70 + 90 * shape) * 0.12
+    return _norm((x / np.abs(x).max() + tone) * shape ** 1.8, 0.7)
 
 
 def riser() -> np.ndarray:
-    t = _t(1.0)
+    t = _t(1.4)
     ramp = t / t[-1]
-    noise = _lowpass(_rng.standard_normal(len(t)), 300 + 7000 * ramp ** 2)
-    tone = _sweep(110 + 440 * ramp ** 2.2) + 0.5 * _sweep(55 + 220 * ramp ** 2.2)
-    x = 0.7 * _norm(noise, 1) + 0.35 * tone
-    return _norm(x * ramp ** 2.4 * _env(len(t), 0.02, 0.02), 0.75)
+    noise = _lowpass(_rng.standard_normal(len(t)), 200 + 5000 * ramp ** 2)
+    # three voices a semitone and a tritone apart, all sliding up together
+    glide = 2 ** (2 * ramp ** 2.0)
+    tones = sum(_saw(f * glide, t, 6) for f in (110.0, 116.54, 155.56))
+    tones = _lowpass(tones, 400 + 3000 * ramp)
+    x = 0.6 * _norm(noise, 1) + 0.5 * _norm(tones, 1)
+    return _norm(x * ramp ** 2.6 * _env(len(t), 0.02, 0.02), 0.75)
 
 
-def swell() -> np.ndarray:
-    t = _t(3.0)
+def stinger() -> np.ndarray:
+    t = _t(2.4)
+    # A screeching string cluster: four close, detuned notes bowed hard, sliding sharp.
+    slide = 1 + 0.06 * (1 - np.exp(-t * 3))
+    tremolo = 0.7 + 0.3 * np.sin(2 * np.pi * 13 * t)
+    cluster = sum(_saw(f * slide * (1 + 0.004 * np.sin(2 * np.pi * (5 + k) * t)), t, 14)
+                  for k, f in enumerate((739.99, 783.99, 830.61, 880.0)))
+    cluster = _band(cluster, 500, 6000) * tremolo
+    shape = np.minimum(1, t / 0.015) * np.exp(-t * 1.6)
+    low = impact()[: len(t)]
+    x = 0.75 * _norm(cluster * shape, 1) + 0.6 * low
+    return _norm(_space(x, 2.0, 0.3, dark=5000), 0.85)
+
+
+def heartbeat() -> np.ndarray:
+    t = _t(1.1)
+
+    def thump(at: float, gain: float) -> np.ndarray:
+        u = np.clip(t - at, 0, None)
+        on = (t >= at).astype(float)
+        return gain * on * _sweep(on * (70 * np.exp(-u * 30) + 42)) * np.exp(-u * 16)
+
+    x = thump(0.0, 1.0) + thump(0.26, 0.75)
+    x = _lowpass(x, 300)
+    return _norm(x * _env(len(t), 0.002, 0.2), 0.85)
+
+
+def whisper() -> np.ndarray:
+    t = _t(2.6)
+    noise = _rng.standard_normal(len(t))
+    # moving "vowel" resonance and syllable-like puffs of breath
+    centre = 1800 + 900 * np.sin(2 * np.pi * 0.9 * t) + 400 * np.sin(2 * np.pi * 2.3 * t)
+    breath = _band(noise, centre * 0.55, centre * 1.6)
+    hiss = _band(noise, 4000, 9000) * 0.35
+    puffs = np.zeros_like(t)
+    for start, length in ((0.1, 0.32), (0.5, 0.22), (0.8, 0.4), (1.35, 0.28), (1.7, 0.55)):
+        u = (t - start) / length
+        puffs += np.where((u > 0) & (u < 1), np.sin(np.pi * np.clip(u, 0, 1)) ** 1.5, 0)
+    x = (breath + hiss) * puffs
+    return _norm(_space(x * _env(len(t), 0.05, 0.4), 2.0, 0.6, dark=6000), 0.55)
+
+
+def ping() -> np.ndarray:
+    t = _t(1.6)
     x = np.zeros_like(t)
-    # A major add9, spread wide: A2 E3 A3 C#4 E4 B4
-    for f in (110.0, 164.81, 220.0, 277.18, 329.63, 493.88):
-        for detune in (0.998, 1.002):
-            x += sum(np.sin(2 * np.pi * f * detune * k * t + k) / k ** 2 for k in range(1, 5))
-    shimmer = np.sin(2 * np.pi * 1760 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 6 * t)) * 0.05
-    shape = np.minimum(1, t / 1.1) ** 2 * np.exp(-np.maximum(0, t - 1.1) * 1.6)
-    x = _norm(x, 1) + shimmer
-    return _norm(_space(x * shape, 1.5, 0.4), 0.6)
+    # two partials a quarter-tone apart beat against each other: a message tone gone wrong
+    for f, g in ((1318.5, 1.0), (1357.0, 0.6), (2637.0, 0.25), (659.25, 0.3)):
+        x += g * np.sin(2 * np.pi * f * t) * np.exp(-t * (5 + f / 900))
+    return _norm(_space(x * _env(len(t), 0.002, 0.3), 1.6, 0.55, dark=7000), 0.5)
 
 
-def _pluck(freq: float) -> np.ndarray:
-    t = _t(1.2)
-    x = sum(np.sin(2 * np.pi * freq * k * t) * np.exp(-t * (3 + 2.5 * k)) / k for k in range(1, 6))
-    x = x + 0.4 * np.sin(2 * np.pi * freq / 2 * t) * np.exp(-t * 4)
-    return _norm(_space(x * _env(len(t), 0.003, 0.2), 1.0, 0.3), 0.6)
+def type_key() -> np.ndarray:
+    t = _t(0.3)
+    clack = _band(_rng.standard_normal(len(t)), 1500, 9000) * np.exp(-t * 120)
+    thunk = _sweep(220 * np.exp(-t * 40) + 90) * np.exp(-t * 45)
+    x = clack + 0.6 * thunk
+    return _norm(_space(x * _env(len(t), 0.001, 0.05), 0.5, 0.2), 0.7)
 
 
-# A minor pentatonic, climbing: each step sounds a little higher than the one before.
-STEP_NOTES = (220.0, 261.63, 293.66, 329.63, 392.0, 440.0)
+# Bell partials (minor-third "hum", prime, tierce, quint, nominal, ...): a dull, old bell.
+BELL = ((0.5, 0.5, 0.6), (1.0, 1.0, 1.0), (1.19, 0.6, 1.4), (1.5, 0.35, 1.8),
+        (2.0, 0.5, 2.2), (2.52, 0.25, 3.0), (3.0, 0.18, 3.6), (4.1, 0.1, 5.0))
+
+
+def _toll(freq: float) -> np.ndarray:
+    t = _t(3.4)
+    x = sum(g * np.sin(2 * np.pi * freq * r * t + r) * np.exp(-t * d) for r, g, d in BELL)
+    strike = _lowpass(_rng.standard_normal(len(t)), 3000) * np.exp(-t * 90) * 0.4
+    return _norm(_space((x + strike) * _env(len(t), 0.002, 0.6), 2.4, 0.4, dark=3500), 0.6)
+
+
+# D minor, falling: each step sounds a little lower, a little worse, than the one before.
+TOLL_NOTES = (293.66, 261.63, 220.0, 196.0, 174.61, 146.83)
 
 EFFECTS = {
     "boom": boom,
@@ -163,8 +234,12 @@ EFFECTS = {
     "hit": hit,
     "whoosh": whoosh,
     "riser": riser,
-    "swell": swell,
-    **{f"step{i}": (lambda f=f: _pluck(f)) for i, f in enumerate(STEP_NOTES)},
+    "stinger": stinger,
+    "heartbeat": heartbeat,
+    "whisper": whisper,
+    "ping": ping,
+    "type": type_key,
+    **{f"toll{i}": (lambda f=f: _toll(f)) for i, f in enumerate(TOLL_NOTES)},
 }
 
 
