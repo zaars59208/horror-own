@@ -34,6 +34,8 @@ jobs:
         run: |
           npx remotion render src/index.ts Lesson "../build/$LESSON/$LESSON-preview.mp4" \
             --props="../build/$LESSON/props.json" --concurrency=4 --log=info
+      - name: Review stills
+        run: python -m pipeline stills "$LESSON" "build/$LESSON/$LESSON-preview.mp4"
       - name: Summary
         run: |
           {
@@ -52,4 +54,6 @@ jobs:
             build/${{ inputs.lesson }}/*.mp4
             build/${{ inputs.lesson }}/*.html
             build/${{ inputs.lesson }}/timing.json
+            build/${{ inputs.lesson }}/contact-sheet.jpg
+            build/${{ inputs.lesson }}/stills/
           retention-days: 30
