@@ -1,6 +1,6 @@
 name: 2 - Final video (your voice + facecam)
 
-# Upload your recordings to a GitHub Release named rec-<LESSON> (for example rec-S01E01):
+# Upload your recordings to a GitHub Release named rec-<EPISODE> (for example rec-S01E01):
 #   voice.mp3 / voice.m4a / voice.wav  (optional if the facecam has sound)
 #   facecam.mp4 / facecam.mov          (optional)
 # or paste direct download links below.
@@ -8,16 +8,16 @@ name: 2 - Final video (your voice + facecam)
 on:
   workflow_dispatch:
     inputs:
-      lesson:
-        description: "Lesson id"
+      episode:
+        description: "Episode id"
         required: true
         default: S01E01
       voice_url:
-        description: "Optional direct link to your voice recording (else taken from release rec-<lesson>)"
+        description: "Optional direct link to your voice recording (else taken from release rec-<episode>)"
         required: false
         default: ""
       facecam_url:
-        description: "Optional direct link to your facecam video (else taken from release rec-<lesson>)"
+        description: "Optional direct link to your facecam video (else taken from release rec-<episode>)"
         required: false
         default: ""
       whisper_model:
@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: final-${{ inputs.lesson }}
+  group: final-${{ inputs.episode }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      LESSON: ${{ inputs.lesson }}
+      EPISODE: ${{ inputs.episode }}
       VOICE_URL: ${{ inputs.voice_url }}
       FACECAM_URL: ${{ inputs.facecam_url }}
       WHISPER_MODEL: ${{ inputs.whisper_model }}
@@ -58,8 +58,8 @@ jobs:
           if [ -n "$VOICE_URL" ]; then curl -fL --retry 3 -o "voice.${VOICE_URL##*.}" "$VOICE_URL"; fi
           if [ -n "$FACECAM_URL" ]; then curl -fL --retry 3 -o "facecam.${FACECAM_URL##*.}" "$FACECAM_URL"; fi
           if [ -z "$VOICE_URL$FACECAM_URL" ]; then
-            gh release download "rec-$LESSON" --repo "$GITHUB_REPOSITORY" --pattern 'voice*' --pattern 'facecam*' \
-              || { echo "::error::No release rec-$LESSON with voice/facecam files, and no links given."; exit 1; }
+            gh release download "rec-$EPISODE" --repo "$GITHUB_REPOSITORY" --pattern 'voice*' --pattern 'facecam*' \
+              || { echo "::error::No release rec-$EPISODE with voice/facecam files, and no links given."; exit 1; }
           fi
           ls -la
       - name: Clean voice, match to script, sync facecam
@@ -69,22 +69,22 @@ jobs:
           c=$(ls recordings/facecam* 2>/dev/null | head -1 || true)
           [ -n "$v" ] && args+=(--voice "$v")
           [ -n "$c" ] && args+=(--facecam "$c")
-          python -m pipeline final "$LESSON" "${args[@]}"
-          cat "build/$LESSON/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+          python -m pipeline final "$EPISODE" "${args[@]}"
+          cat "build/$EPISODE/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Render final video
         working-directory: video
         run: |
-          npx remotion render src/index.ts Lesson "../build/$LESSON/$LESSON-final.mp4" \
-            --props="../build/$LESSON/props.json" --concurrency=4 --log=info
+          npx remotion render src/index.ts Episode "../build/$EPISODE/$EPISODE-final.mp4" \
+            --props="../build/$EPISODE/props.json" --concurrency=4 --log=info
       - name: Review stills
-        run: python -m pipeline stills "$LESSON" "build/$LESSON/$LESSON-final.mp4"
+        run: python -m pipeline stills "$EPISODE" "build/$EPISODE/$EPISODE-final.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.lesson }}-final
+          name: ${{ inputs.episode }}-final
           path: |
-            build/${{ inputs.lesson }}/*.mp4
-            build/${{ inputs.lesson }}/*.srt
-            build/${{ inputs.lesson }}/REPORT.md
-            build/${{ inputs.lesson }}/contact-sheet.jpg
-            build/${{ inputs.lesson }}/stills/
+            build/${{ inputs.episode }}/*.mp4
+            build/${{ inputs.episode }}/*.srt
+            build/${{ inputs.episode }}/REPORT.md
+            build/${{ inputs.episode }}/contact-sheet.jpg
+            build/${{ inputs.episode }}/stills/
           retention-days: 30

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pipeline import align, lesson, sync, timeline
+from pipeline import align, episode, music, sync, timeline
 
 
 def words_for(text: str, start: float = 0.0, step: float = 0.4) -> list[align.Word]:
@@ -11,21 +11,21 @@ def words_for(text: str, start: float = 0.0, step: float = 0.4) -> list[align.Wo
     return out
 
 
-def test_all_lessons_valid():
-    for d in lesson.LESSONS_DIR.iterdir():
-        if (d / "lesson.json").exists():
-            lesson.load(d.name)
+def test_all_episodes_valid():
+    for d in episode.EPISODES_DIR.iterdir():
+        if (d / "episode.json").exists():
+            episode.load(d.name)
 
 
 def test_validation_messages():
     bad = {"id": "X1", "title": "t", "scenes": [{"id": "Bad Id", "type": "nope", "data": {}, "narration": []}]}
-    problems = lesson.validate(bad)
+    problems = episode.validate(bad)
     assert any("S01E01" in p for p in problems)
     assert any("unknown type" in p for p in problems)
 
 
 def test_alignment_exact_reading():
-    beats = ["Hello and welcome to the course.", "Today we learn about ERPNext.", "Thanks for watching."]
+    beats = ["Hello and welcome to the course.", "Today we talk about discipline.", "Thanks for watching."]
     words = words_for(" ".join(beats), start=1.0)
     times = align.beat_start_times(beats, words, total=20)
     assert times[0] == pytest.approx(1.0)
@@ -77,7 +77,7 @@ def test_reveal_frames():
 
 
 def test_timeline_build_is_consistent():
-    les = lesson.load("S01E01")
+    les = episode.load("S01E01")
     n = len(les.all_beats)
     times = [1.0 + 3.0 * i for i in range(n)]
     props = timeline.build(les, times, timeline.Media(voice="run/voice.wav", voice_duration=times[-1] + 3))
@@ -87,3 +87,39 @@ def test_timeline_build_is_consistent():
         assert a["from"] + a["durationInFrames"] == b["from"]
         assert all(0 <= r < a["durationInFrames"] for r in a["reveals"])
     assert props["durationInFrames"] > scenes[-1]["from"] + scenes[-1]["durationInFrames"]
+
+
+def test_motivational_scene_rules():
+    base = {"id": "S01E02", "title": "t", "scenes": []}
+    def check(stype, data):
+        raw = dict(base, scenes=[{"id": "s", "type": stype, "data": data, "narration": ["a"]}])
+        return episode.validate(raw)
+    assert check("punch", {"items": [{"title": "Wake up."}]}) == []
+    assert any("exactly 2" in p for p in check("contrast", {"items": [{"title": "a"}]}))
+    assert any("must be a number" in p for p in check("number", {"value": "37"}))
+    assert any("tone" in p for p in check("callout", {"title": "x", "text": "y", "tone": "tip"}))
+    assert check("quote", {"text": "Keep going.", "author": "Someone"}) == []
+
+
+def test_sound_design_cues():
+    les = episode.load("S01E01")
+    times = [1.0 + 3.0 * i for i in range(len(les.all_beats))]
+    props = timeline.build(les, times, timeline.Media(voice="run/voice.wav", voice_duration=times[-1] + 3))
+    names = [s["src"].split("/")[-1] for s in props["sfx"]]
+    assert {"boom.wav", "impact.wav", "whoosh.wav", "step0.wav", "swell.wav"} <= set(names)
+    assert all(0 <= s["from"] < props["durationInFrames"] for s in props["sfx"])
+    punch = next(s for s in props["scenes"] if s["type"] == "punch")
+    impacts = {s["from"] for s in props["sfx"] if s["src"].endswith("impact.wav")}
+    assert all(punch["from"] + r in impacts for r in punch["reveals"])
+
+
+def test_score_length_and_ducking():
+    rate = 48_000
+    voice = np.zeros(int(12 * rate), dtype=np.float32)
+    voice[4 * rate : 8 * rate] = 0.3 * np.sin(np.arange(4 * rate) * 2 * np.pi * 200 / rate)
+    x = music.score(total=16.0, intro=2.0, end_card=12.0, voice=voice, voice_rate=rate, voice_offset=2.0)
+    r = music.MUSIC_RATE
+    assert len(x) == int(16.0 * r)
+    assert np.abs(x).max() < 1.0
+    rms = lambda a, b: np.sqrt(np.mean(x[int(a * r) : int(b * r)] ** 2))
+    assert rms(7.0, 9.5) < 0.6 * rms(11.0, 11.9)  # quieter while the voice speaks

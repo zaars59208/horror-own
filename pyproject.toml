@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "webpenter-video-pipeline"
+name = "motivation-video-pipeline"
 version = "1.0.0"
-description = "Turns ERPNext lesson scripts into branded WebPenter videos with your own voice and facecam"
+description = "Turns motivational scripts into cinematic videos with your own voice, facecam, original score and sound design"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 

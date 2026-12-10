@@ -14,8 +14,8 @@ import os
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from . import align, audio, sfx, sync, timeline
-from .lesson import Lesson
+from . import align, audio, music, sfx, sync, timeline
+from .episode import Episode
 
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small.en")
 
@@ -35,21 +35,21 @@ def transcribe(wav: Path, hint: str) -> list[align.Word]:
     return words
 
 
-def run(lesson: Lesson, build: Path, public_run: Path, voice: Path | None, facecam: Path | None) -> dict:
+def run(episode: Episode, build: Path, public_run: Path, voice: Path | None, facecam: Path | None) -> dict:
     if not voice and not facecam:
         raise SystemExit("Give a voice recording, a facecam video with sound, or both.")
     if voice is None and facecam is not None and not audio.has_audio(facecam):
         raise SystemExit("The facecam video has no sound and no separate voice file was given.")
     work = build / "work"
     work.mkdir(parents=True, exist_ok=True)
-    report: list[str] = [f"# {lesson.id} final render report", ""]
+    report: list[str] = [f"# {episode.id} final render report", ""]
 
     # 1. Clean voice
     raw_source = voice or facecam
     clean = audio.clean_voice(raw_source, work / "voice_clean.wav")
 
     # 2. Transcribe
-    hint = f"WebPenter, ERPNext, Frappe. {lesson.title}."
+    hint = f"{episode.series}. {episode.title}."
     print(f"[whisper] transcribing with {WHISPER_MODEL} ...", flush=True)
     words = transcribe(clean, hint)
     if not words:
@@ -63,7 +63,7 @@ def run(lesson: Lesson, build: Path, public_run: Path, voice: Path | None, facec
     (build / "words.json").write_text(json.dumps([w.__dict__ for w in words], indent=1), encoding="utf-8")
 
     # 3. Match to script
-    beats_text = [text for _, _, text in lesson.all_beats]
+    beats_text = [text for _, _, text in episode.all_beats]
     times = align.beat_start_times(beats_text, words, total)
     script_words = align.normalise(" ".join(beats_text))
     heard_words = align.normalise(" ".join(w.text for w in words))
@@ -72,7 +72,7 @@ def run(lesson: Lesson, build: Path, public_run: Path, voice: Path | None, facec
     coverage = matched / max(1, len(script_words))
     report += [f"- Recording length: {total:.1f} s (trimmed {t0:.1f} s of silence at the start)",
                f"- Script words matched in your recording: **{coverage:.0%}**"
-               + ("  (low: check you recorded the right lesson)" if coverage < 0.6 else "")]
+               + ("  (low: check you recorded the right episode)" if coverage < 0.6 else "")]
 
     # 4. Facecam
     media = timeline.Media(voice="run/voice.wav", voice_duration=total)
@@ -95,17 +95,15 @@ def run(lesson: Lesson, build: Path, public_run: Path, voice: Path | None, facec
                       + (f" (sync confidence {confidence:.2f}; under 1.3 means please check lip-sync)"
                          if confidence is not None else " (same file as the voice)"))
 
-    music = sorted(Path(public_run.parent / "music").glob("*.mp3")) if (public_run.parent / "music").exists() else []
-    if music:
-        media.music = f"music/{music[0].name}"
-
     sfx.generate_all(public_run / "sfx")
-    props = timeline.build(lesson, times, media)
+    props = timeline.build(episode, times, media)
+    voice_samples, voice_rate = audio.read_wav(voice_wav)
+    music.attach(props, public_run, voice_samples, voice_rate)
     timeline.write(props, build / "props.json")
 
     # 5. Captions on the video's own timeline
     cues = align.caption_cues(words, offset=timeline.INTRO_SECONDS)
-    (build / f"{lesson.id}-captions.srt").write_text(align.to_srt(cues), encoding="utf-8")
+    (build / f"{episode.id}-captions.srt").write_text(align.to_srt(cues), encoding="utf-8")
 
     report += ["", "| # | Scene | Starts at |", "|---|---|---|"]
     for k, s in enumerate(props["scenes"]):

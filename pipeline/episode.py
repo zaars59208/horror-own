@@ -1,6 +1,6 @@
-"""Lesson scripts: loading and validation.
+"""Episode scripts: loading and validation.
 
-A lesson is a JSON file (lessons/<ID>/lesson.json). Each scene has a visual ``type``, the
+An episode is a JSON file (episodes/<ID>/episode.json). Each scene has a visual ``type``, the
 ``data`` that type needs, and ``narration``: a list of *beats*. Each beat is one or two spoken
 sentences. Beats drive the animation: in list scenes, item N appears when beat N+1 starts, so
 the visuals follow the voice whether it is the TTS guide voice or your own recording.
@@ -14,13 +14,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LESSONS_DIR = ROOT / "lessons"
+EPISODES_DIR = ROOT / "episodes"
 
 # type -> (required data keys, name of the list whose items are revealed beat by beat)
 SCENE_TYPES: dict[str, tuple[tuple[str, ...], str | None]] = {
     "title": (("title",), None),
-    "quote": (("text", "source"), None),
     "statement": (("big",), None),
+    "punch": (("items",), "items"),
+    "quote": (("text",), None),
+    "number": (("value",), None),
+    "contrast": (("items",), "items"),
     "bullets": (("heading", "items"), "items"),
     "grid": (("heading", "items"), "items"),
     "steps": (("heading", "steps"), "steps"),
@@ -28,10 +31,11 @@ SCENE_TYPES: dict[str, tuple[tuple[str, ...], str | None]] = {
     "outro": (("title",), None),
 }
 
+CALLOUT_TONES = ("action", "truth", "warning")
 ID_RE = re.compile(r"^S\d{2}E\d{2}$")
 
 
-class LessonError(ValueError):
+class EpisodeError(ValueError):
     pass
 
 
@@ -49,12 +53,11 @@ class Scene:
 
 
 @dataclass
-class Lesson:
+class Episode:
     id: str
     series: str
     title: str
     subtitle: str
-    sources: list[dict]
     next: dict | None
     scenes: list[Scene]
     voice: str | None
@@ -70,24 +73,23 @@ class Lesson:
         ]
 
 
-def lesson_path(lesson_id: str) -> Path:
-    return LESSONS_DIR / lesson_id / "lesson.json"
+def episode_path(episode_id: str) -> Path:
+    return EPISODES_DIR / episode_id / "episode.json"
 
 
-def load(lesson: str | Path) -> Lesson:
-    path = Path(lesson)
+def load(episode: str | Path) -> Episode:
+    path = Path(episode)
     if not path.suffix:
-        path = lesson_path(str(lesson))
+        path = episode_path(str(episode))
     raw = json.loads(path.read_text(encoding="utf-8"))
     problems = validate(raw)
     if problems:
-        raise LessonError(f"{path}:\n  - " + "\n  - ".join(problems))
-    return Lesson(
+        raise EpisodeError(f"{path}:\n  - " + "\n  - ".join(problems))
+    return Episode(
         id=raw["id"],
         series=raw.get("series", ""),
         title=raw["title"],
         subtitle=raw.get("subtitle", ""),
-        sources=raw.get("sources", []),
         next=raw.get("next"),
         voice=raw.get("voice"),
         scenes=[Scene(s["id"], s["type"], s["data"], list(s["narration"])) for s in raw["scenes"]],
@@ -96,7 +98,7 @@ def load(lesson: str | Path) -> Lesson:
 
 
 def validate(raw: dict) -> list[str]:
-    """Return a list of human-readable problems (empty when the lesson is valid)."""
+    """Return a list of human-readable problems (empty when the episode is valid)."""
     out: list[str] = []
     for key in ("id", "title", "scenes"):
         if key not in raw:
@@ -105,10 +107,9 @@ def validate(raw: dict) -> list[str]:
         return out
     if not ID_RE.match(raw["id"]):
         out.append(f"id '{raw['id']}' must look like S01E01")
-    source_ids = {s.get("id") for s in raw.get("sources", [])}
     seen: set[str] = set()
     if not raw["scenes"]:
-        out.append("lesson has no scenes")
+        out.append("episode has no scenes")
     for i, scene in enumerate(raw["scenes"]):
         where = f"scene {i + 1} ({scene.get('id', '?')})"
         sid = scene.get("id")
@@ -133,8 +134,14 @@ def validate(raw: dict) -> list[str]:
             for j, item in enumerate(data[list_key]):
                 if not isinstance(item, dict) or not item.get("title"):
                     out.append(f"{where}: {list_key}[{j}] needs a 'title'")
-        if stype == "quote" and data.get("source") not in source_ids:
-            out.append(f"{where}: quote source '{data.get('source')}' is not in 'sources'")
+        if stype == "contrast" and isinstance(data.get("items"), list) and len(data["items"]) != 2:
+            out.append(f"{where}: contrast needs exactly 2 items (the 'before' and the 'after')")
+        if stype == "number" and "value" in data and not isinstance(data["value"], (int, float)):
+            out.append(f"{where}: data.value must be a number")
+        if stype == "callout" and data.get("tone", "action") not in CALLOUT_TONES:
+            out.append(f"{where}: tone must be one of {', '.join(CALLOUT_TONES)}")
+        if "highlight" in data and not isinstance(data["highlight"], list):
+            out.append(f"{where}: data.highlight must be a list of words")
         narration = scene.get("narration")
         if not isinstance(narration, list) or not narration:
             out.append(f"{where}: narration must be a non-empty list of beats")

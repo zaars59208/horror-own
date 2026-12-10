@@ -6,8 +6,8 @@ name: 1 - Guide voice + preview
 on:
   workflow_dispatch:
     inputs:
-      lesson:
-        description: "Lesson id (folder in lessons/)"
+      episode:
+        description: "Episode id (folder in episodes/)"
         required: true
         default: S01E01
 
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: guide-${{ inputs.lesson }}
+  group: guide-${{ inputs.episode }}
   cancel-in-progress: true
 
 jobs:
@@ -23,37 +23,37 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      LESSON: ${{ inputs.lesson }}
+      EPISODE: ${{ inputs.episode }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: Guide voice, recording sheet and timeline
-        run: python -m pipeline guide "$LESSON"
+        run: python -m pipeline guide "$EPISODE"
       - name: Render preview video
         working-directory: video
         run: |
-          npx remotion render src/index.ts Lesson "../build/$LESSON/$LESSON-preview.mp4" \
-            --props="../build/$LESSON/props.json" --concurrency=4 --log=info
+          npx remotion render src/index.ts Episode "../build/$EPISODE/$EPISODE-preview.mp4" \
+            --props="../build/$EPISODE/props.json" --concurrency=4 --log=info
       - name: Review stills
-        run: python -m pipeline stills "$LESSON" "build/$LESSON/$LESSON-preview.mp4"
+        run: python -m pipeline stills "$EPISODE" "build/$EPISODE/$EPISODE-preview.mp4"
       - name: Summary
         run: |
           {
-            echo "## $LESSON guide is ready"
+            echo "## $EPISODE guide is ready"
             echo
-            echo "Download the **$LESSON-guide** artifact below. It contains:"
-            echo "- \`$LESSON-guide.mp3\`: the AI guide voice to record over"
-            echo "- \`$LESSON-recording-sheet.html\`: the script, scene by scene (open in a browser)"
-            echo "- \`$LESSON-preview.mp4\`: the full video with the guide voice"
+            echo "Download the **$EPISODE-guide** artifact below. It contains:"
+            echo "- \`$EPISODE-guide.mp3\`: the AI guide voice to record over"
+            echo "- \`$EPISODE-recording-sheet.html\`: the script, scene by scene (open in a browser)"
+            echo "- \`$EPISODE-preview.mp4\`: the full video with the guide voice, score and sound design"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.lesson }}-guide
+          name: ${{ inputs.episode }}-guide
           path: |
-            build/${{ inputs.lesson }}/*.mp3
-            build/${{ inputs.lesson }}/*.mp4
-            build/${{ inputs.lesson }}/*.html
-            build/${{ inputs.lesson }}/timing.json
-            build/${{ inputs.lesson }}/contact-sheet.jpg
-            build/${{ inputs.lesson }}/stills/
+            build/${{ inputs.episode }}/*.mp3
+            build/${{ inputs.episode }}/*.mp4
+            build/${{ inputs.episode }}/*.html
+            build/${{ inputs.episode }}/timing.json
+            build/${{ inputs.episode }}/contact-sheet.jpg
+            build/${{ inputs.episode }}/stills/
           retention-days: 30

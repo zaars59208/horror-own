@@ -1,31 +1,33 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {DUAL, colors, fonts} from '../brand';
-import {rise, useEnter} from '../components/anim';
+import {GOLD, colors, fonts, goldText} from '../brand';
+import {focusIn, rise, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 
+/** Episode title: big condensed type that focus-pulls in, last word in gold. */
 export const TitleScene: React.FC<SceneProps> = (p) => {
   const {data} = p.scene;
   const frame = useCurrentFrame();
   const kicker = useEnter(4);
-  const title = useEnter(10, 16);
-  const sub = useEnter(20);
-  const bar = useEnter(24, 22);
-  const number = p.props.lesson.id.slice(-2);
+  const title = useEnter(10, 20);
+  const sub = useEnter(24);
+  const bar = useEnter(20, 22);
+  const number = p.props.episode.id.slice(-2);
+  const words = (data.title ?? '').split(' ');
   return (
     <Frame {...p}>
       <div
         style={{
           position: 'absolute',
-          right: p.props.facecam ? 560 : 150,
-          top: 140,
-          fontFamily: fonts.heading,
-          fontWeight: 800,
-          fontSize: 520,
+          right: p.props.facecam ? 540 : 120,
+          top: 90,
+          fontFamily: fonts.display,
+          fontSize: 640,
           lineHeight: 1,
-          color: colors.blue,
-          opacity: 0.08 * title,
-          transform: `translateY(${interpolate(frame, [0, 300], [20, -20], {extrapolateRight: 'clamp'})}px)`,
+          color: 'transparent',
+          WebkitTextStroke: `3px ${colors.gold}`,
+          opacity: 0.14 * title,
+          transform: `translateY(${interpolate(frame, [0, 300], [30, -30], {extrapolateRight: 'clamp'})}px)`,
         }}
       >
         {number}
@@ -35,14 +37,14 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
           <span
             style={{
               display: 'inline-block',
-              background: colors.greenSoft,
-              color: colors.greenDeep,
+              border: `2px solid ${colors.gold}`,
+              color: colors.gold,
               fontFamily: fonts.body,
               fontWeight: 600,
               fontSize: 28,
-              padding: '10px 24px',
-              borderRadius: 999,
-              letterSpacing: 2,
+              padding: '8px 26px',
+              borderRadius: 6,
+              letterSpacing: 8,
               textTransform: 'uppercase',
             }}
           >
@@ -52,21 +54,29 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
       ) : null}
       <h1
         style={{
-          ...rise(title, 60),
-          margin: '30px 0 0',
-          fontFamily: fonts.heading,
-          fontWeight: 800,
-          fontSize: 124,
-          lineHeight: 1.04,
+          ...focusIn(title, 16, 0.08),
+          transformOrigin: 'left center',
+          margin: '34px 0 0',
+          fontFamily: fonts.display,
+          fontWeight: 400,
+          fontSize: 158,
+          lineHeight: 1.0,
+          letterSpacing: 2 + (1 - title) * 24,
+          textTransform: 'uppercase',
           color: colors.ink,
-          maxWidth: 1300,
+          maxWidth: 1350,
         }}
       >
-        {data.title}
+        {words.map((w, i) => (
+          <span key={i} style={i === words.length - 1 ? goldText : undefined}>
+            {w}
+            {i < words.length - 1 ? ' ' : ''}
+          </span>
+        ))}
       </h1>
-      <div style={{height: 12, width: 260 * bar, background: DUAL, borderRadius: 6, margin: '36px 0 30px'}} />
+      <div style={{height: 8, width: 300 * bar, background: GOLD, borderRadius: 4, margin: '38px 0 30px', boxShadow: `0 0 20px ${colors.gold}`}} />
       {data.subtitle ? (
-        <div style={{...rise(sub), fontFamily: fonts.body, fontSize: 44, color: colors.muted, maxWidth: 1200}}>
+        <div style={{...rise(sub), fontFamily: fonts.heading, fontWeight: 600, fontSize: 42, color: colors.muted, maxWidth: 1200}}>
           {data.subtitle}
         </div>
       ) : null}

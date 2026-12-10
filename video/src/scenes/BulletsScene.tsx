@@ -1,10 +1,10 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {colors, fonts, shadow} from '../brand';
+import {GOLD_V, colors, fonts} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
-import {SceneHeading} from './Heading';
+import {SceneHeading, glass} from './Heading';
 
-/** Items appear one by one as you talk about them; the current one is highlighted. */
+/** Items appear one by one as you talk about them; the current one glows gold. */
 export const BulletsScene: React.FC<SceneProps> = (p) => {
   const {data, reveals} = p.scene;
   const frame = useCurrentFrame();
@@ -15,13 +15,7 @@ export const BulletsScene: React.FC<SceneProps> = (p) => {
   return (
     <Frame {...p}>
       <SceneHeading text={data.heading ?? ''} />
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: compact && items.length > 4 ? '1fr 1fr' : '1fr',
-          gap: compact ? 22 : 26,
-        }}
-      >
+      <div style={{display: 'grid', gridTemplateColumns: compact && items.length > 4 ? '1fr 1fr' : '1fr', gap: compact ? 20 : 24}}>
         {items.map((item, i) => {
           const s = spring({frame: frame - reveals[i], fps, config: {damping: 16}});
           const active = i === current;
@@ -30,45 +24,40 @@ export const BulletsScene: React.FC<SceneProps> = (p) => {
             <div
               key={i}
               style={{
-                opacity: s * (active || current < 0 ? 1 : 0.72),
-                transform: `translateX(${(1 - s) * -60}px)`,
+                ...glass(active),
+                opacity: s * (active || current < 0 ? 1 : 0.6),
+                transform: `translateX(${(1 - s) * -70}px)`,
+                filter: `blur(${(1 - s) * 6}px)`,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 28,
-                background: colors.card,
-                borderRadius: 22,
-                padding: compact ? '22px 30px' : '28px 36px',
-                boxShadow: active ? shadow : '0 2px 8px rgba(16,32,26,0.05)',
-                border: `3px solid ${active ? colors.green : 'transparent'}`,
-                transition: 'none',
+                gap: 32,
+                borderRadius: 20,
+                padding: compact ? '20px 30px' : '26px 36px',
               }}
             >
               <div
                 style={{
                   flex: 'none',
-                  width: compact ? 54 : 66,
-                  height: compact ? 54 : 66,
-                  borderRadius: '50%',
-                  background: active ? colors.green : colors.greenSoft,
-                  color: active ? 'white' : colors.greenDeep,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontFamily: fonts.heading,
-                  fontWeight: 700,
-                  fontSize: compact ? 26 : 32,
+                  width: compact ? 58 : 72,
+                  textAlign: 'center',
+                  fontFamily: fonts.display,
+                  fontSize: compact ? 48 : 64,
+                  lineHeight: 1,
+                  ...(active
+                    ? {backgroundImage: GOLD_V, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}
+                    : {color: colors.faint}),
                   transform: `scale(${0.8 + 0.2 * highlight})`,
                 }}
               >
-                {i + 1}
+                {String(i + 1).padStart(2, '0')}
               </div>
+              <div style={{width: 2, alignSelf: 'stretch', background: active ? colors.gold : colors.cardBorder}} />
               <div>
-                <div style={{fontFamily: fonts.heading, fontWeight: 600, fontSize: compact ? 34 : 44, color: colors.ink, lineHeight: 1.2}}>
+                <div style={{fontFamily: fonts.heading, fontWeight: 800, fontSize: compact ? 36 : 48, color: colors.ink, lineHeight: 1.15}}>
                   {item.title}
                 </div>
                 {item.text ? (
-                  <div style={{fontFamily: fonts.body, fontSize: compact ? 26 : 30, color: colors.muted, marginTop: 6}}>
-                    {item.text}
-                  </div>
+                  <div style={{fontFamily: fonts.body, fontSize: compact ? 26 : 31, color: colors.muted, marginTop: 6}}>{item.text}</div>
                 ) : null}
               </div>
             </div>

@@ -1,30 +1,25 @@
 // Silent preview data for Remotion Studio (no voice). Real renders pass --props.
-import {LessonProps} from './types';
+import {EpisodeProps} from './types';
 
-export const sampleProps: LessonProps = {
-  "lesson": {
+export const sampleProps: EpisodeProps = {
+  "episode": {
     "id": "S01E01",
-    "series": "ERPNext Essentials",
-    "title": "What is ERPNext?",
-    "subtitle": "The big picture in five minutes",
+    "series": "Mindset Mastery",
+    "title": "Discipline Beats Motivation",
+    "subtitle": "Why the strongest people don't wait to feel ready",
     "next": {
       "id": "S01E02",
-      "title": "A first look around ERPNext"
+      "title": "How to Stop Overthinking"
     }
   },
-  "sources": [
-    {
-      "id": "intro",
-      "title": "ERPNext documentation: Introduction",
-      "url": "https://docs.frappe.io/erpnext/introduction"
-    }
-  ],
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "durationInFrames": 6311,
+  "durationInFrames": 6203,
   "introFrames": 90,
-  "endCardFrom": 6191,
+  "introHitFrame": 30,
+  "endCardFrom": 6053,
+  "countFrames": 50,
   "voice": null,
   "facecam": null,
   "music": null,
@@ -33,278 +28,254 @@ export const sampleProps: LessonProps = {
       "id": "welcome",
       "type": "title",
       "data": {
-        "kicker": "Lesson 1",
-        "title": "What is ERPNext?",
-        "subtitle": "The big picture in five minutes"
+        "kicker": "Episode 1",
+        "title": "Discipline Beats Motivation",
+        "subtitle": "Why the strongest people don't wait to feel ready"
       },
       "from": 90,
+      "durationInFrames": 350,
+      "beats": [
+        12,
+        194
+      ],
+      "reveals": []
+    },
+    {
+      "id": "the_guest",
+      "type": "statement",
+      "data": {
+        "eyebrow": "The hard truth",
+        "big": "Motivation is a guest",
+        "highlight": [
+          "guest"
+        ],
+        "small": "It shows up when it wants, and it leaves without warning."
+      },
+      "from": 440,
+      "durationInFrames": 489,
+      "beats": [
+        13,
+        145
+      ],
+      "reveals": []
+    },
+    {
+      "id": "the_rule",
+      "type": "punch",
+      "data": {
+        "items": [
+          {
+            "title": "Wake up."
+          },
+          {
+            "title": "Show up."
+          },
+          {
+            "title": "Never give up."
+          }
+        ]
+      },
+      "from": 929,
       "durationInFrames": 349,
       "beats": [
-        15,
-        108
-      ],
-      "reveals": []
-    },
-    {
-      "id": "definition",
-      "type": "statement",
-      "data": {
-        "eyebrow": "In one sentence",
-        "big": "Business management software",
-        "small": "Inventory, finance, projects and customers: your whole operation, under control."
-      },
-      "from": 439,
-      "durationInFrames": 381,
-      "beats": [
         13,
-        152
+        195,
+        238,
+        282
+      ],
+      "reveals": [
+        195,
+        238,
+        282
+      ]
+    },
+    {
+      "id": "the_difference",
+      "type": "contrast",
+      "data": {
+        "heading": "The real difference",
+        "items": [
+          {
+            "title": "Most people",
+            "text": "Wait until they feel ready"
+          },
+          {
+            "title": "The few",
+            "text": "Start before they feel ready"
+          }
+        ]
+      },
+      "from": 1278,
+      "durationInFrames": 659,
+      "beats": [
+        14,
+        170,
+        428
+      ],
+      "reveals": [
+        170,
+        428
+      ]
+    },
+    {
+      "id": "habit",
+      "type": "quote",
+      "data": {
+        "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+        "author": "Will Durant",
+        "role": "summarising Aristotle"
+      },
+      "from": 1937,
+      "durationInFrames": 339,
+      "beats": [
+        14,
+        145
       ],
       "reveals": []
     },
     {
-      "id": "one_place",
-      "type": "statement",
+      "id": "one_percent",
+      "type": "number",
       "data": {
-        "eyebrow": "In other words",
-        "big": "Everything in one place",
-        "small": "Think of it as the central nervous system of your business."
+        "eyebrow": "Do the maths",
+        "value": 37.8,
+        "decimals": 1,
+        "suffix": "x",
+        "label": "better in one year",
+        "small": "Improve just 1% every day: 1.01 to the power of 365 is about 37.8."
       },
-      "from": 820,
-      "durationInFrames": 509,
+      "from": 2276,
+      "durationInFrames": 464,
       "beats": [
-        13,
-        256
+        14,
+        296
       ],
       "reveals": []
     },
     {
-      "id": "why",
-      "type": "bullets",
-      "data": {
-        "heading": "Why ERPNext?",
-        "items": [
-          {
-            "title": "A complete suite of tools",
-            "text": "From assets to accounting to inventory, it is all built in."
-          },
-          {
-            "title": "No vendor lock-in",
-            "text": "Open source: you own your data and can customise it."
-          },
-          {
-            "title": "Easy to use",
-            "text": "A clean, modern interface."
-          },
-          {
-            "title": "Cost-effective",
-            "text": "No sky-high licensing fees."
-          }
-        ]
-      },
-      "from": 1329,
-      "durationInFrames": 879,
-      "beats": [
-        14,
-        164,
-        384,
-        626,
-        777
-      ],
-      "reveals": [
-        164,
-        384,
-        626,
-        777
-      ]
-    },
-    {
-      "id": "features",
-      "type": "grid",
-      "data": {
-        "heading": "What ERPNext helps you do",
-        "items": [
-          {
-            "title": "Finance",
-            "text": "Track your financial indicators"
-          },
-          {
-            "title": "Invoices",
-            "text": "Track all invoices and payments"
-          },
-          {
-            "title": "Stock",
-            "text": "Know what quantity is in stock"
-          },
-          {
-            "title": "KPIs",
-            "text": "Identify and track key indicators"
-          },
-          {
-            "title": "Payroll",
-            "text": "Manage employee payroll"
-          },
-          {
-            "title": "Quotations",
-            "text": "Prepare quotations for customers"
-          }
-        ]
-      },
-      "from": 2208,
-      "durationInFrames": 834,
-      "beats": [
-        14,
-        176,
-        303,
-        396,
-        546,
-        674,
-        732
-      ],
-      "reveals": [
-        176,
-        303,
-        396,
-        546,
-        674,
-        732
-      ]
-    },
-    {
-      "id": "more_features",
-      "type": "bullets",
-      "data": {
-        "heading": "And a ton more",
-        "compact": true,
-        "items": [
-          {
-            "title": "Assign tasks and follow up on them"
-          },
-          {
-            "title": "One database of customers, suppliers and contacts"
-          },
-          {
-            "title": "Track budgets and spending"
-          },
-          {
-            "title": "Selling prices based on real costs"
-          },
-          {
-            "title": "Maintenance schedule reminders"
-          },
-          {
-            "title": "Publish your website"
-          }
-        ]
-      },
-      "from": 3042,
-      "durationInFrames": 763,
-      "beats": [
-        14,
-        152,
-        453
-      ],
-      "reveals": [
-        152,
-        227,
-        302,
-        453,
-        526,
-        599
-      ]
-    },
-    {
-      "id": "under_the_hood",
-      "type": "grid",
-      "data": {
-        "heading": "Under the hood",
-        "items": [
-          {
-            "title": "Frappe Framework",
-            "text": "A full-stack web framework written in Python and JavaScript"
-          },
-          {
-            "title": "Frappe UI",
-            "text": "A Vue-based library for a modern user interface"
-          }
-        ]
-      },
-      "from": 3805,
-      "durationInFrames": 648,
-      "beats": [
-        14,
-        141,
-        464
-      ],
-      "reveals": [
-        141,
-        464
-      ]
-    },
-    {
-      "id": "who_for",
-      "type": "statement",
-      "data": {
-        "eyebrow": "Who is it for?",
-        "big": "Small businesses and growing enterprises",
-        "small": "Stay organised, automate the boring stuff, and focus on running your business."
-      },
-      "from": 4453,
-      "durationInFrames": 392,
-      "beats": [
-        13
-      ],
-      "reveals": []
-    },
-    {
-      "id": "learn_more",
+      "id": "how_to",
       "type": "steps",
       "data": {
-        "heading": "Where to learn more",
+        "heading": "Build discipline in 4 steps",
         "steps": [
           {
-            "title": "Frappe School",
-            "text": "Courses on Frappe Framework and ERPNext"
+            "title": "Start tiny",
+            "text": "Two minutes is enough to begin"
           },
           {
-            "title": "Documentation",
-            "text": "docs.frappe.io/erpnext"
+            "title": "Same time",
+            "text": "Attach it to your daily routine"
           },
           {
-            "title": "User Forum",
-            "text": "discuss.frappe.io"
+            "title": "Track it",
+            "text": "Mark every day you show up"
           },
           {
-            "title": "Telegram group",
-            "text": "Instant help from the community"
+            "title": "Never miss twice",
+            "text": "One slip is human, two is a habit"
           }
         ]
       },
-      "from": 4845,
-      "durationInFrames": 637,
+      "from": 2740,
+      "durationInFrames": 1085,
       "beats": [
-        13,
-        164,
-        303,
-        361,
-        523
+        14,
+        145,
+        390,
+        634,
+        841
       ],
       "reveals": [
-        164,
-        303,
-        361,
-        523
+        145,
+        390,
+        634,
+        841
       ]
     },
     {
-      "id": "recap",
+      "id": "rewards",
+      "type": "bullets",
+      "data": {
+        "heading": "What discipline gives you",
+        "items": [
+          {
+            "title": "Self-respect",
+            "text": "You keep the promises you make to yourself"
+          },
+          {
+            "title": "Momentum",
+            "text": "Small wins stack into big ones"
+          },
+          {
+            "title": "Freedom",
+            "text": "Your progress no longer depends on your mood"
+          }
+        ]
+      },
+      "from": 3825,
+      "durationInFrames": 614,
+      "beats": [
+        14,
+        132,
+        314,
+        445
+      ],
+      "reveals": [
+        132,
+        314,
+        445
+      ]
+    },
+    {
+      "id": "daily_four",
+      "type": "grid",
+      "data": {
+        "heading": "Your daily non-negotiables",
+        "items": [
+          {
+            "title": "Move",
+            "text": "Train your body"
+          },
+          {
+            "title": "Learn",
+            "text": "Feed your mind"
+          },
+          {
+            "title": "Build",
+            "text": "Work on your goal"
+          },
+          {
+            "title": "Reflect",
+            "text": "Review your day"
+          }
+        ]
+      },
+      "from": 4439,
+      "durationInFrames": 783,
+      "beats": [
+        13,
+        208,
+        327,
+        483,
+        627
+      ],
+      "reveals": [
+        208,
+        327,
+        483,
+        627
+      ]
+    },
+    {
+      "id": "challenge",
       "type": "callout",
       "data": {
-        "tone": "tip",
-        "title": "Key takeaway",
-        "text": "ERPNext is open-source business management software that brings accounting, stock, selling, payroll and more into one system."
+        "tone": "action",
+        "title": "Your challenge",
+        "text": "Pick one small habit. Do it today. Then do it again tomorrow."
       },
-      "from": 5482,
-      "durationInFrames": 301,
+      "from": 5222,
+      "durationInFrames": 320,
       "beats": [
         13
       ],
@@ -314,15 +285,15 @@ export const sampleProps: LessonProps = {
       "id": "outro",
       "type": "outro",
       "data": {
-        "title": "Thanks for watching",
-        "nextLabel": "Next lesson",
-        "nextTitle": "A first look around ERPNext"
+        "title": "Your move.",
+        "nextLabel": "Next episode",
+        "nextTitle": "How to Stop Overthinking"
       },
-      "from": 5783,
-      "durationInFrames": 408,
+      "from": 5542,
+      "durationInFrames": 511,
       "beats": [
         13,
-        245
+        233
       ],
       "reveals": []
     }

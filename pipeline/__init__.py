@@ -1,1 +1,1 @@
-"""WebPenter lesson video pipeline."""
+"""Motivational video pipeline: script, your voice, cinematic render."""

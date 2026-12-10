@@ -7,18 +7,24 @@ import {IntroSting} from './components/IntroSting';
 import {fonts} from './brand';
 import {BulletsScene} from './scenes/BulletsScene';
 import {CalloutScene} from './scenes/CalloutScene';
+import {ContrastScene} from './scenes/ContrastScene';
 import {GridScene} from './scenes/GridScene';
+import {NumberScene} from './scenes/NumberScene';
 import {OutroScene} from './scenes/OutroScene';
+import {PunchScene} from './scenes/PunchScene';
 import {QuoteScene} from './scenes/QuoteScene';
 import {StatementScene} from './scenes/StatementScene';
 import {StepsScene} from './scenes/StepsScene';
 import {TitleScene} from './scenes/TitleScene';
-import {LessonProps, SceneProps, SceneType} from './types';
+import {EpisodeProps, SceneProps, SceneType} from './types';
 
 const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   title: TitleScene,
-  quote: QuoteScene,
   statement: StatementScene,
+  punch: PunchScene,
+  quote: QuoteScene,
+  number: NumberScene,
+  contrast: ContrastScene,
   bullets: BulletsScene,
   grid: GridScene,
   steps: StepsScene,
@@ -26,10 +32,10 @@ const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   outro: OutroScene,
 };
 
-export const Lesson: React.FC<LessonProps> = (props) => {
+export const Episode: React.FC<EpisodeProps> = (props) => {
   const endCardLength = props.durationInFrames - props.endCardFrom;
   return (
-    <AbsoluteFill style={{fontFamily: fonts.body}}>
+    <AbsoluteFill style={{fontFamily: fonts.body, backgroundColor: 'black'}}>
       <Background />
       {props.scenes.map((scene) => {
         const Component = SCENES[scene.type];
@@ -50,7 +56,7 @@ export const Lesson: React.FC<LessonProps> = (props) => {
         </Sequence>
       ) : null}
       <Sequence durationInFrames={props.introFrames} name="intro sting">
-        <IntroSting duration={props.introFrames} series={props.lesson.series} id={props.lesson.id} />
+        <IntroSting duration={props.introFrames} hit={props.introHitFrame} series={props.episode.series} id={props.episode.id} />
       </Sequence>
       <Sequence from={props.endCardFrom} durationInFrames={endCardLength} name="end card">
         <EndCard props={props} />
@@ -61,9 +67,13 @@ export const Lesson: React.FC<LessonProps> = (props) => {
           <Audio src={staticFile(props.voice.src)} />
         </Sequence>
       ) : null}
-      {props.music ? <Audio src={staticFile(props.music.src)} volume={props.music.volume} loop /> : null}
+      {props.music ? (
+        <Sequence name="music">
+          <Audio src={staticFile(props.music.src)} volume={props.music.volume} loop={props.music.src.startsWith('music/')} />
+        </Sequence>
+      ) : null}
       {props.sfx.map((s, i) => (
-        <Sequence key={`sfx-${i}`} from={s.from} durationInFrames={90} name={`sfx ${s.src.split('/').pop()}`}>
+        <Sequence key={`sfx-${i}`} from={s.from} durationInFrames={180} name={`sfx ${s.src.split('/').pop()}`}>
           <Audio src={staticFile(s.src)} volume={s.volume ?? 0.3} />
         </Sequence>
       ))}

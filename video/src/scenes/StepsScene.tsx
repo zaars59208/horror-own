@@ -1,10 +1,10 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {DUAL, colors, fonts, shadow} from '../brand';
+import {GOLD, colors, fonts} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
-import {SceneHeading} from './Heading';
+import {SceneHeading, glass} from './Heading';
 
-/** A numbered path: the connecting line draws itself towards each step as it is spoken. */
+/** A climbing path: the glowing line burns towards each step as it is spoken. */
 export const StepsScene: React.FC<SceneProps> = (p) => {
   const {data, reveals} = p.scene;
   const frame = useCurrentFrame();
@@ -22,40 +22,40 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
   return (
     <Frame {...p}>
       <SceneHeading text={data.heading ?? ''} />
-      <div style={{position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 28, marginTop: 20}}>
+      <div style={{position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 28, marginTop: 10}}>
         <div
           style={{
             position: 'absolute',
             top: 46,
             left: `calc(${50 / n}%)`,
             right: `calc(${50 / n}%)`,
-            height: 8,
-            borderRadius: 4,
+            height: 6,
+            borderRadius: 3,
             background: colors.line,
           }}
         >
-          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 4, background: DUAL}} />
+          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 3, background: GOLD, boxShadow: `0 0 18px ${colors.gold}`}} />
         </div>
         {steps.map((step, i) => {
           const s = spring({frame: frame - reveals[i], fps, config: {damping: 14}});
           const active = i === shown - 1;
+          const lit = s > 0.5;
           return (
             <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
               <div
                 style={{
                   position: 'relative',
-                  width: 100,
-                  height: 100,
+                  width: 98,
+                  height: 98,
                   borderRadius: '50%',
-                  background: s > 0.5 ? colors.green : colors.card,
-                  border: `6px solid ${s > 0.5 ? colors.green : colors.line}`,
-                  color: s > 0.5 ? 'white' : colors.faint,
+                  background: lit ? GOLD : colors.bg,
+                  border: `4px solid ${lit ? colors.goldLight : colors.cardBorder}`,
+                  color: lit ? '#170E02' : colors.faint,
                   display: 'grid',
                   placeItems: 'center',
-                  fontFamily: fonts.heading,
-                  fontWeight: 800,
-                  fontSize: 40,
-                  boxShadow: active ? `0 0 0 14px ${colors.green}33` : 'none',
+                  fontFamily: fonts.display,
+                  fontSize: 48,
+                  boxShadow: active ? `0 0 0 12px ${colors.gold}26, 0 0 40px ${colors.gold}` : 'none',
                   transform: `scale(${0.8 + 0.2 * s})`,
                 }}
               >
@@ -63,21 +63,21 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
               </div>
               <div
                 style={{
+                  ...glass(active),
                   opacity: s,
-                  transform: `translateY(${(1 - s) * 30}px)`,
+                  transform: `translateY(${(1 - s) * 36}px)`,
                   marginTop: 30,
-                  background: colors.card,
-                  borderRadius: 22,
-                  padding: '26px 24px',
-                  boxShadow: active ? shadow : '0 2px 8px rgba(16,32,26,0.05)',
+                  borderRadius: 20,
+                  padding: '26px 22px',
                   width: '100%',
+                  boxSizing: 'border-box',
                 }}
               >
-                <div style={{fontFamily: fonts.heading, fontWeight: 700, fontSize: 36, color: colors.ink}}>{step.title}</div>
+                <div style={{fontFamily: fonts.display, fontSize: 44, textTransform: 'uppercase', letterSpacing: 1, color: active ? colors.goldLight : colors.ink}}>
+                  {step.title}
+                </div>
                 {step.text ? (
-                  <div style={{fontFamily: fonts.body, fontSize: 26, color: colors.muted, marginTop: 10, lineHeight: 1.35}}>
-                    {step.text}
-                  </div>
+                  <div style={{fontFamily: fonts.body, fontSize: 26, color: colors.muted, marginTop: 10, lineHeight: 1.35}}>{step.text}</div>
                 ) : null}
               </div>
             </div>

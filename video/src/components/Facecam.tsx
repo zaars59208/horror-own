@@ -1,10 +1,10 @@
 import {AbsoluteFill, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {PRESENTER, colors, fonts} from '../brand';
+import {GOLD_V, PRESENTER, colors, fonts} from '../brand';
 import {useEnter} from './anim';
 
 export const FACECAM_SIZE = 340;
 
-/** Your camera as a round, branded bubble in the bottom-right corner. */
+/** Your camera as a round bubble with a slowly turning gold ring, bottom-right. */
 export const Facecam: React.FC<{src: string; duration: number}> = ({src, duration}) => {
   const frame = useCurrentFrame();
   const enter = useEnter(0, 14);
@@ -20,14 +20,14 @@ export const Facecam: React.FC<{src: string; duration: number}> = ({src, duratio
           width: FACECAM_SIZE,
           height: FACECAM_SIZE,
           borderRadius: '50%',
-          padding: 8,
-          background: `conic-gradient(from ${frame * 0.6}deg, ${colors.green}, ${colors.blue}, ${colors.green}, ${colors.blue}, ${colors.green})`,
-          boxShadow: '0 24px 60px rgba(16,32,26,0.28)',
+          padding: 7,
+          background: `conic-gradient(from ${frame * 0.8}deg, ${colors.goldLight}, ${colors.orange}, ${colors.gold}, #3a2a10, ${colors.goldLight})`,
+          boxShadow: `0 24px 70px rgba(0,0,0,0.6), 0 0 40px ${colors.gold}40`,
           transform: `scale(${scale})`,
           transformOrigin: '75% 75%',
         }}
       >
-        <div style={{width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', border: '6px solid white'}}>
+        <div style={{width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', border: `5px solid ${colors.bg}`}}>
           <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </div>
       </div>
@@ -56,21 +56,29 @@ const NameLabel: React.FC<{bubbleOut: number}> = ({bubbleOut}) => {
         opacity: Math.min(1, t * 1.4),
         transform: `translateX(${(1 - t) * 60}px)`,
         clipPath: `inset(0 0 0 ${(1 - t) * 100}%)`,
-        filter: 'drop-shadow(0 14px 30px rgba(16,32,26,0.22))',
+        filter: 'drop-shadow(0 14px 30px rgba(0,0,0,0.6))',
       }}
     >
-      <div style={{background: 'white', padding: '18px 30px 18px 28px', borderRadius: '18px 0 0 18px'}}>
-        <div style={{fontFamily: fonts.heading, fontWeight: 700, fontSize: 38, color: colors.ink, lineHeight: 1.1, whiteSpace: 'nowrap'}}>
+      <div
+        style={{
+          background: 'rgba(14,13,17,0.92)',
+          border: `1px solid ${colors.cardBorder}`,
+          borderRight: 'none',
+          padding: '18px 30px 18px 28px',
+          borderRadius: '16px 0 0 16px',
+        }}
+      >
+        <div style={{fontFamily: fonts.heading, fontWeight: 800, fontSize: 38, color: colors.ink, lineHeight: 1.1, whiteSpace: 'nowrap'}}>
           {PRESENTER.name}
         </div>
         <div
           style={{
             fontFamily: fonts.body,
             fontWeight: 600,
-            fontSize: 22,
-            letterSpacing: 3,
+            fontSize: 21,
+            letterSpacing: 4,
             textTransform: 'uppercase',
-            color: colors.greenDeep,
+            color: colors.gold,
             marginTop: 6,
             whiteSpace: 'nowrap',
           }}
@@ -78,7 +86,7 @@ const NameLabel: React.FC<{bubbleOut: number}> = ({bubbleOut}) => {
           {PRESENTER.title}
         </div>
       </div>
-      <div style={{width: 12, background: colors.green, borderRadius: '0 6px 6px 0'}} />
+      <div style={{width: 10, background: GOLD_V, borderRadius: '0 6px 6px 0'}} />
     </div>
   );
 };

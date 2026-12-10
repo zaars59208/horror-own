@@ -2,8 +2,11 @@ export type Item = {title: string; text?: string};
 
 export type SceneType =
   | 'title'
-  | 'quote'
   | 'statement'
+  | 'punch'
+  | 'quote'
+  | 'number'
+  | 'contrast'
   | 'bullets'
   | 'grid'
   | 'steps'
@@ -14,17 +17,24 @@ export type SceneData = {
   kicker?: string;
   title?: string;
   subtitle?: string;
-  label?: string;
   text?: string;
-  source?: string;
+  author?: string;
+  role?: string;
   eyebrow?: string;
   big?: string;
   small?: string;
+  /** Words (case-insensitive) painted gold in a statement. */
+  highlight?: string[];
   heading?: string;
   compact?: boolean;
   items?: Item[];
   steps?: Item[];
-  tone?: 'tip' | 'note' | 'warning';
+  value?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  label?: string;
+  tone?: 'action' | 'truth' | 'warning';
   nextLabel?: string;
   nextTitle?: string;
 };
@@ -43,23 +53,24 @@ export type ScenePlan = {
 
 export type MediaRef = {src: string; from: number; until?: number; volume?: number};
 
-export type Source = {id: string; title: string; url: string};
-
-export type LessonProps = {
-  lesson: {
+export type EpisodeProps = {
+  episode: {
     id: string;
     series: string;
     title: string;
     subtitle: string;
     next: {id: string; title: string} | null;
   };
-  sources: Source[];
   fps: number;
   width: number;
   height: number;
   durationInFrames: number;
   introFrames: number;
+  /** Frame in the intro where the logo slams in (the boom sound). */
+  introHitFrame: number;
   endCardFrom: number;
+  /** How long a number scene counts up. */
+  countFrames: number;
   voice: MediaRef | null;
   facecam: MediaRef | null;
   music: {src: string; volume: number} | null;
@@ -67,4 +78,4 @@ export type LessonProps = {
   sfx: MediaRef[];
 };
 
-export type SceneProps = {scene: ScenePlan; props: LessonProps};
+export type SceneProps = {scene: ScenePlan; props: EpisodeProps};

@@ -1,70 +1,87 @@
-import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from 'remotion';
-import {COMPANY, PRESENTER, fonts} from '../brand';
-import {LessonProps} from '../types';
-import {SplitPanels} from './SplitPanels';
-import {rise, useEnter} from './anim';
+import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {CHANNEL, GOLD, PRESENTER, TAGLINE, colors, fonts, goldText} from '../brand';
+import {EpisodeProps} from '../types';
+import {Background} from './Background';
+import {Logo} from './Logo';
+import {focusIn, rise, useEnter} from './anim';
 
-/** End card: the two brand halves, the next lesson, and the trademark notice. */
-export const EndCard: React.FC<{props: LessonProps}> = ({props}) => {
+/** End card: lands with the boom, then the next episode and a subscribe call to action. */
+export const EndCard: React.FC<{props: EpisodeProps}> = ({props}) => {
   const frame = useCurrentFrame();
-  const open = interpolate(frame, [0, 18], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
-  const content = useEnter(8, 14);
-  const info = useEnter(22);
-  const next = props.lesson.next;
+  const flash = interpolate(frame, [0, 2, 16], [0, 0.7, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const logo = useEnter(0, 12);
+  const name = useEnter(6, 18);
+  const next = useEnter(18);
+  const cta = useEnter(30, 12);
+  const pulse = 1 + 0.035 * Math.max(0, Math.sin((frame - 30) / 7));
+  const ep = props.episode.next;
   return (
     <AbsoluteFill>
-      <SplitPanels open={open} content={Math.min(1, content)} logoSize={150}>
+      <Background intensity={1.4} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', gap: 0, paddingBottom: 40}}>
+        <div style={focusIn(logo, 10, 0.5)}>
+          <Logo size={150} glowing />
+        </div>
         <div
           style={{
-            ...rise(info, 24),
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 120,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 18,
-            color: 'white',
-            fontFamily: fonts.body,
+            ...goldText,
+            ...rise(name, 30),
+            marginTop: 26,
+            fontFamily: fonts.display,
+            fontSize: 110,
+            lineHeight: 1,
+            letterSpacing: 6,
+            textTransform: 'uppercase',
           }}
         >
-          {next ? (
-            <div
-              style={{
-                background: 'rgba(255,255,255,0.16)',
-                border: '2px solid rgba(255,255,255,0.4)',
-                borderRadius: 22,
-                padding: '16px 40px',
-                textAlign: 'center',
-                backdropFilter: 'blur(6px)',
-              }}
-            >
-              <span style={{fontSize: 22, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.85}}>Next &middot; {next.id}</span>
-              <span style={{fontFamily: fonts.heading, fontWeight: 700, fontSize: 36, marginLeft: 18}}>{next.title}</span>
-            </div>
-          ) : null}
-          <div style={{fontSize: 28, opacity: 0.95}}>
-            with {PRESENTER.name} &middot; Subscribe for the full ERPNext course
-          </div>
+          {CHANNEL}
         </div>
-      </SplitPanels>
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 36,
-          textAlign: 'center',
-          fontFamily: fonts.body,
-          fontSize: 19,
-          color: 'rgba(255,255,255,0.78)',
-          opacity: info,
-        }}
-      >
-        ERPNext and the ERPNext logo are trademarks of Frappe Technologies Pvt. Ltd. This course is produced independently
-        by {COMPANY} and is not affiliated with or endorsed by Frappe.
-      </div>
+        <div style={{...rise(name, 20), marginTop: 14, fontFamily: fonts.body, fontWeight: 500, fontSize: 26, letterSpacing: 6, color: colors.muted, textTransform: 'uppercase'}}>
+          {TAGLINE}
+        </div>
+        {ep ? (
+          <div
+            style={{
+              ...rise(next, 30),
+              marginTop: 54,
+              background: colors.card,
+              border: `1px solid ${colors.cardBorder}`,
+              borderRadius: 18,
+              padding: '18px 40px',
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: 22,
+            }}
+          >
+            <span style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 22, letterSpacing: 4, textTransform: 'uppercase', color: colors.gold}}>
+              Next &middot; EP {ep.id.slice(-2)}
+            </span>
+            <span style={{fontFamily: fonts.heading, fontWeight: 700, fontSize: 38, color: colors.ink}}>{ep.title}</span>
+          </div>
+        ) : null}
+        <div
+          style={{
+            opacity: cta,
+            transform: `scale(${(0.6 + 0.4 * cta) * pulse})`,
+            marginTop: 40,
+            background: GOLD,
+            color: '#170E02',
+            fontFamily: fonts.display,
+            fontSize: 40,
+            letterSpacing: 4,
+            textTransform: 'uppercase',
+            padding: '16px 54px',
+            borderRadius: 999,
+            boxShadow: `0 0 40px ${colors.gold}88`,
+          }}
+        >
+          Subscribe &amp; keep rising
+        </div>
+        <div style={{...rise(cta, 16), marginTop: 26, fontFamily: fonts.body, fontSize: 24, color: colors.muted}}>
+          with <span style={{color: colors.ink, fontWeight: 600}}>{PRESENTER.name}</span>
+        </div>
+      </AbsoluteFill>
+      <AbsoluteFill style={{background: `radial-gradient(circle, white, ${colors.gold})`, opacity: flash}} />
     </AbsoluteFill>
   );
 };

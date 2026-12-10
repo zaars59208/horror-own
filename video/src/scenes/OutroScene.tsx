@@ -1,35 +1,51 @@
-import {colors, fonts, shadow} from '../brand';
-import {beatAt, rise, useEnter} from '../components/anim';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
+import {colors, fonts, goldText} from '../brand';
+import {beatAt, rise, slam, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 
+/** Next episode teaser, then the closing line lands big and gold. */
 export const OutroScene: React.FC<SceneProps> = (p) => {
   const {data, beats} = p.scene;
-  const next = p.props.lesson.next;
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const next = p.props.episode.next;
   const card = useEnter(6, 15);
-  const thanks = useEnter(Math.min(beatAt(beats, 1, 50), 120));
+  const titleAt = Math.min(beatAt(beats, 1, 50), Math.max(20, p.scene.durationInFrames - 70));
+  const s = slam(frame, titleAt, fps);
   return (
     <Frame {...p} center>
       {next ? (
         <div
           style={{
-            ...rise(card, 50),
+            ...rise(card, 40),
             background: colors.card,
-            borderRadius: 32,
-            padding: '50px 80px',
-            boxShadow: shadow,
-            borderTop: `10px solid ${colors.green}`,
+            border: `1px solid ${colors.cardBorder}`,
+            borderRadius: 24,
+            padding: '36px 70px',
           }}
         >
-          <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 28, letterSpacing: 5, textTransform: 'uppercase', color: colors.greenDeep}}>
-            {data.nextLabel ?? 'Next lesson'} &middot; {next.id}
+          <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 26, letterSpacing: 8, textTransform: 'uppercase', color: colors.gold}}>
+            {data.nextLabel ?? 'Next episode'} &middot; EP {next.id.slice(-2)}
           </div>
-          <div style={{fontFamily: fonts.heading, fontWeight: 800, fontSize: 80, color: colors.ink, marginTop: 14}}>
+          <div style={{fontFamily: fonts.display, fontSize: 84, textTransform: 'uppercase', letterSpacing: 2, color: colors.ink, marginTop: 10}}>
             {data.nextTitle ?? next.title}
           </div>
         </div>
       ) : null}
-      <div style={{...rise(thanks), marginTop: 60, fontFamily: fonts.heading, fontWeight: 700, fontSize: 56, color: colors.muted}}>
+      <div
+        style={{
+          ...s,
+          ...goldText,
+          filter: `${s.filter} drop-shadow(0 0 40px ${colors.gold}66)`,
+          marginTop: 56,
+          fontFamily: fonts.display,
+          fontSize: 190,
+          lineHeight: 1,
+          textTransform: 'uppercase',
+          letterSpacing: 4,
+        }}
+      >
         {data.title}
       </div>
     </Frame>

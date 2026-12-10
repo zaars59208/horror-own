@@ -1,0 +1,184 @@
+{
+  "id": "S01E01",
+  "series": "Mindset Mastery",
+  "title": "Discipline Beats Motivation",
+  "subtitle": "Why the strongest people don't wait to feel ready",
+  "next": {
+    "id": "S01E02",
+    "title": "How to Stop Overthinking"
+  },
+  "scenes": [
+    {
+      "id": "welcome",
+      "type": "title",
+      "data": {
+        "kicker": "Episode 1",
+        "title": "Discipline Beats Motivation",
+        "subtitle": "Why the strongest people don't wait to feel ready"
+      },
+      "narration": [
+        "Let me tell you something nobody told me when I was starting out.",
+        "Motivation will not get you where you want to go. Discipline will."
+      ]
+    },
+    {
+      "id": "the_guest",
+      "type": "statement",
+      "data": {
+        "eyebrow": "The hard truth",
+        "big": "Motivation is a guest",
+        "highlight": ["guest"],
+        "small": "It shows up when it wants, and it leaves without warning."
+      },
+      "narration": [
+        "Here is the hard truth. Motivation is a guest.",
+        "It shows up when it wants to, and it leaves without saying goodbye. If your dreams depend on a guest, your dreams will wait at the door."
+      ]
+    },
+    {
+      "id": "the_rule",
+      "type": "punch",
+      "data": {
+        "items": [
+          {"title": "Wake up."},
+          {"title": "Show up."},
+          {"title": "Never give up."}
+        ]
+      },
+      "narration": [
+        "Discipline is different. Discipline lives with you. And it only asks three things.",
+        "Wake up.",
+        "Show up.",
+        "And never, ever give up."
+      ]
+    },
+    {
+      "id": "the_difference",
+      "type": "contrast",
+      "data": {
+        "heading": "The real difference",
+        "items": [
+          {"title": "Most people", "text": "Wait until they feel ready"},
+          {"title": "The few", "text": "Start before they feel ready"}
+        ]
+      },
+      "narration": [
+        "So what separates the people who make it from everyone else?",
+        "Most people wait. They wait until they feel ready, until the timing is perfect, until the fear is gone.",
+        "The few who win start before they feel ready. They start scared. They start tired. But they start."
+      ]
+    },
+    {
+      "id": "habit",
+      "type": "quote",
+      "data": {
+        "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+        "author": "Will Durant",
+        "role": "summarising Aristotle"
+      },
+      "narration": [
+        "The writer Will Durant, summarising Aristotle, put it perfectly.",
+        "We are what we repeatedly do. Excellence, then, is not an act, but a habit."
+      ]
+    },
+    {
+      "id": "one_percent",
+      "type": "number",
+      "data": {
+        "eyebrow": "Do the maths",
+        "value": 37.8,
+        "decimals": 1,
+        "suffix": "x",
+        "label": "better in one year",
+        "small": "Improve just 1% every day: 1.01 to the power of 365 is about 37.8."
+      },
+      "narration": [
+        "And habits compound. Get just one percent better every single day, and in one year you are not one percent better.",
+        "You are nearly thirty-eight times better. That is the power of showing up."
+      ]
+    },
+    {
+      "id": "how_to",
+      "type": "steps",
+      "data": {
+        "heading": "Build discipline in 4 steps",
+        "steps": [
+          {"title": "Start tiny", "text": "Two minutes is enough to begin"},
+          {"title": "Same time", "text": "Attach it to your daily routine"},
+          {"title": "Track it", "text": "Mark every day you show up"},
+          {"title": "Never miss twice", "text": "One slip is human, two is a habit"}
+        ]
+      },
+      "narration": [
+        "So how do you actually build discipline? Four steps.",
+        "Step one: start tiny. Two minutes is enough. The goal is to show up, not to be perfect.",
+        "Step two: do it at the same time every day, so it becomes part of who you are.",
+        "Step three: track it. Mark every day you show up, and watch the chain grow.",
+        "And step four: never miss twice. Missing once is human. Missing twice is the start of a new habit."
+      ]
+    },
+    {
+      "id": "rewards",
+      "type": "bullets",
+      "data": {
+        "heading": "What discipline gives you",
+        "items": [
+          {"title": "Self-respect", "text": "You keep the promises you make to yourself"},
+          {"title": "Momentum", "text": "Small wins stack into big ones"},
+          {"title": "Freedom", "text": "Your progress no longer depends on your mood"}
+        ]
+      },
+      "narration": [
+        "And here is what you get in return.",
+        "Self-respect. Because you become someone who keeps the promises you make to yourself.",
+        "Momentum. Every small win makes the next one easier.",
+        "And freedom. Your progress no longer depends on how you feel that day."
+      ]
+    },
+    {
+      "id": "daily_four",
+      "type": "grid",
+      "data": {
+        "heading": "Your daily non-negotiables",
+        "items": [
+          {"title": "Move", "text": "Train your body"},
+          {"title": "Learn", "text": "Feed your mind"},
+          {"title": "Build", "text": "Work on your goal"},
+          {"title": "Reflect", "text": "Review your day"}
+        ]
+      },
+      "narration": [
+        "If you are not sure where to start, pick from these four daily non-negotiables.",
+        "Move. Train your body, even for ten minutes.",
+        "Learn. Feed your mind with one page, one lesson, one idea.",
+        "Build. Do one thing that moves your biggest goal forward.",
+        "And reflect. Before you sleep, ask yourself: did I show up today?"
+      ]
+    },
+    {
+      "id": "challenge",
+      "type": "callout",
+      "data": {
+        "tone": "action",
+        "title": "Your challenge",
+        "text": "Pick one small habit. Do it today. Then do it again tomorrow."
+      },
+      "narration": [
+        "So here is your challenge. Pick one small habit. Do it today. Then do it again tomorrow. Do not wait to feel like it."
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "data": {
+        "title": "Your move.",
+        "nextLabel": "Next episode",
+        "nextTitle": "How to Stop Overthinking"
+      },
+      "narration": [
+        "In the next episode, I will show you how to stop overthinking and start taking action.",
+        "Until then, remember: you do not need to feel ready. You just need to begin. Your move."
+      ]
+    }
+  ]
+}

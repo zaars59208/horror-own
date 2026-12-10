@@ -1,4 +1,4 @@
-import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 
 /** 0 → 1 spring that starts at `delay` frames. */
 export const useEnter = (delay = 0, damping = 18, durationInFrames?: number) => {
@@ -12,6 +12,34 @@ export const rise = (progress: number, distance = 40): React.CSSProperties => ({
   opacity: progress,
   transform: `translateY(${(1 - progress) * distance}px)`,
 });
+
+/** Cinematic "focus pull": fades in from a blur while settling from a slight zoom. */
+export const focusIn = (progress: number, blur = 14, zoom = 0.12): React.CSSProperties => ({
+  opacity: Math.min(1, progress * 1.3),
+  filter: `blur(${Math.max(0, (1 - progress) * blur)}px)`,
+  transform: `scale(${1 + (1 - progress) * zoom})`,
+});
+
+/** A heavy "slam": starts big and blurred, lands hard (pair it with an impact sound). */
+export const slam = (frame: number, at: number, fps: number): React.CSSProperties => {
+  const s = spring({frame: frame - at, fps, config: {damping: 14, mass: 0.6, stiffness: 220}});
+  return {
+    opacity: interpolate(frame - at, [0, 4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+    transform: `scale(${1 + (1 - s) * 0.9})`,
+    filter: `blur(${Math.max(0, (1 - s) * 10)}px)`,
+  };
+};
+
+/** Short camera shake after `at` (in px offsets), for impacts. */
+export const shake = (frame: number, at: number, strength = 14, frames = 12) => {
+  const t = frame - at;
+  if (t < 0 || t > frames) return {x: 0, y: 0};
+  const decay = (1 - t / frames) ** 2;
+  return {
+    x: (random(`sx${at}-${t}`) - 0.5) * 2 * strength * decay,
+    y: (random(`sy${at}-${t}`) - 0.5) * 2 * strength * decay,
+  };
+};
 
 /** 1 → 0 over the last `frames` frames of a sequence of length `duration`. */
 export const useExit = (duration: number, frames = 10) => {
