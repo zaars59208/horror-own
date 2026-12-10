@@ -1,5 +1,4 @@
 // Silent preview data for Remotion Studio (no voice). Real renders pass --props.
-// Regenerate: see docs in README (Studio preview).
 import {LessonProps} from './types';
 
 export const sampleProps: LessonProps = {
@@ -23,9 +22,9 @@ export const sampleProps: LessonProps = {
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "durationInFrames": 6369,
+  "durationInFrames": 6311,
   "introFrames": 90,
-  "endCardFrom": 6249,
+  "endCardFrom": 6191,
   "voice": null,
   "facecam": null,
   "music": null,
@@ -39,7 +38,7 @@ export const sampleProps: LessonProps = {
         "subtitle": "The big picture in five minutes"
       },
       "from": 90,
-      "durationInFrames": 337,
+      "durationInFrames": 349,
       "beats": [
         15,
         108
@@ -48,17 +47,17 @@ export const sampleProps: LessonProps = {
     },
     {
       "id": "definition",
-      "type": "quote",
+      "type": "statement",
       "data": {
-        "label": "The official definition",
-        "text": "ERPNext is business management software that helps companies stay on top of their operations.",
-        "source": "intro"
+        "eyebrow": "In one sentence",
+        "big": "Business management software",
+        "small": "Inventory, finance, projects and customers: your whole operation, under control."
       },
-      "from": 427,
-      "durationInFrames": 439,
+      "from": 439,
+      "durationInFrames": 381,
       "beats": [
         13,
-        141
+        152
       ],
       "reveals": []
     },
@@ -68,13 +67,13 @@ export const sampleProps: LessonProps = {
       "data": {
         "eyebrow": "In other words",
         "big": "Everything in one place",
-        "small": "The documentation calls it “the central nervous system for your business”."
+        "small": "Think of it as the central nervous system of your business."
       },
-      "from": 866,
-      "durationInFrames": 474,
+      "from": 820,
+      "durationInFrames": 509,
       "beats": [
         13,
-        222
+        256
       ],
       "reveals": []
     },
@@ -102,20 +101,20 @@ export const sampleProps: LessonProps = {
           }
         ]
       },
-      "from": 1340,
-      "durationInFrames": 868,
+      "from": 1329,
+      "durationInFrames": 879,
       "beats": [
         14,
-        118,
-        338,
-        592,
-        742
+        164,
+        384,
+        626,
+        777
       ],
       "reveals": [
-        118,
-        338,
-        592,
-        742
+        164,
+        384,
+        626,
+        777
       ]
     },
     {
@@ -198,19 +197,19 @@ export const sampleProps: LessonProps = {
         ]
       },
       "from": 3042,
-      "durationInFrames": 798,
+      "durationInFrames": 763,
       "beats": [
         14,
-        187,
-        488
+        152,
+        453
       ],
       "reveals": [
-        187,
-        262,
-        337,
-        488,
-        561,
-        634
+        152,
+        227,
+        302,
+        453,
+        526,
+        599
       ]
     },
     {
@@ -229,16 +228,16 @@ export const sampleProps: LessonProps = {
           }
         ]
       },
-      "from": 3840,
-      "durationInFrames": 624,
+      "from": 3805,
+      "durationInFrames": 648,
       "beats": [
         14,
-        118,
-        441
+        141,
+        464
       ],
       "reveals": [
-        118,
-        441
+        141,
+        464
       ]
     },
     {
@@ -249,8 +248,8 @@ export const sampleProps: LessonProps = {
         "big": "Small businesses and growing enterprises",
         "small": "Stay organised, automate the boring stuff, and focus on running your business."
       },
-      "from": 4464,
-      "durationInFrames": 439,
+      "from": 4453,
+      "durationInFrames": 392,
       "beats": [
         13
       ],
@@ -280,20 +279,20 @@ export const sampleProps: LessonProps = {
           }
         ]
       },
-      "from": 4903,
-      "durationInFrames": 660,
+      "from": 4845,
+      "durationInFrames": 637,
       "beats": [
         13,
         164,
         303,
-        384,
-        546
+        361,
+        523
       ],
       "reveals": [
         164,
         303,
-        384,
-        546
+        361,
+        523
       ]
     },
     {
@@ -304,7 +303,7 @@ export const sampleProps: LessonProps = {
         "title": "Key takeaway",
         "text": "ERPNext is open-source business management software that brings accounting, stock, selling, payroll and more into one system."
       },
-      "from": 5563,
+      "from": 5482,
       "durationInFrames": 301,
       "beats": [
         13
@@ -319,11 +318,11 @@ export const sampleProps: LessonProps = {
         "nextLabel": "Next lesson",
         "nextTitle": "A first look around ERPNext"
       },
-      "from": 5864,
-      "durationInFrames": 385,
+      "from": 5783,
+      "durationInFrames": 408,
       "beats": [
         13,
-        222
+        245
       ],
       "reveals": []
     }

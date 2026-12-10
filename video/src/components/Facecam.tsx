@@ -21,7 +21,7 @@ export const Facecam: React.FC<{src: string; duration: number}> = ({src, duratio
           height: FACECAM_SIZE,
           borderRadius: '50%',
           padding: 8,
-          background: `conic-gradient(from ${frame * 0.6}deg, ${colors.green}, ${colors.greenDeep}, #7FD88A, ${colors.green})`,
+          background: `conic-gradient(from ${frame * 0.6}deg, ${colors.green}, ${colors.blue}, ${colors.green}, ${colors.blue}, ${colors.green})`,
           boxShadow: '0 24px 60px rgba(16,32,26,0.28)',
           transform: `scale(${scale})`,
           transformOrigin: '75% 75%',

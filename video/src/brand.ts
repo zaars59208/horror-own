@@ -9,7 +9,7 @@ export const fonts = {
   body: inter.fontFamily,
 };
 
-/** WebPenter brand palette (logo green #3DB44C). */
+/** Dual palette: WebPenter green (#3DB44C) + ERPNext blue (#0089FF). */
 export const colors = {
   green: '#3DB44C',
   greenDeep: '#23853A',
@@ -23,12 +23,19 @@ export const colors = {
   card: '#FFFFFF',
   amber: '#F2A33A',
   amberSoft: '#FDF1E0',
-  blue: '#2F7FD8',
-  blueSoft: '#E5F0FB',
+  blue: '#0089FF',
+  blueDeep: '#0066CC',
+  blueDark: '#06305E',
+  blueSoft: '#E3F1FF',
 };
 
 export const LOGO = 'brand/wp-logo.webp';
 export const COMPANY = 'WebPenter';
+export const ERP_LOGO = 'brand/erpnext-logo.png';
+export const PRODUCT = 'ERPNext';
+
+/** The signature green-to-blue blend used for bars, rings and dividers. */
+export const DUAL = `linear-gradient(90deg, #3DB44C, #0089FF)`;
 
 /** Name label shown beside the facecam bubble when it first appears. */
 export const PRESENTER = {name: 'Zahid Khurshid', title: 'ERPNext Expert', seconds: 6};

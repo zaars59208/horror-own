@@ -26,7 +26,7 @@ export const Background: React.FC = () => {
           borderRadius: '50%',
           right: -360 + drift(160, 50, 2),
           bottom: -420 + drift(130, 60, 3),
-          background: `radial-gradient(circle, ${colors.blue}1F 0%, ${colors.blue}00 70%)`,
+          background: `radial-gradient(circle, ${colors.blue}2A 0%, ${colors.blue}00 70%)`,
         }}
       />
       <AbsoluteFill

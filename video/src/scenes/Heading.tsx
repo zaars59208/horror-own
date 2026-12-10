@@ -1,4 +1,4 @@
-import {colors, fonts} from '../brand';
+import {DUAL, colors, fonts} from '../brand';
 import {rise, useEnter} from '../components/anim';
 
 export const SceneHeading: React.FC<{text: string; eyebrow?: string}> = ({text, eyebrow}) => {
@@ -24,7 +24,7 @@ export const SceneHeading: React.FC<{text: string; eyebrow?: string}> = ({text, 
       <h1 style={{margin: 0, fontFamily: fonts.heading, fontWeight: 700, fontSize: 72, lineHeight: 1.1, color: colors.ink}}>
         {text}
       </h1>
-      <div style={{height: 8, width: 140 * bar, background: colors.green, borderRadius: 4, marginTop: 22}} />
+      <div style={{height: 8, width: 140 * bar, background: DUAL, borderRadius: 4, marginTop: 22}} />
     </div>
   );
 };

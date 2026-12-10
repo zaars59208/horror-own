@@ -1,5 +1,5 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {colors, fonts, shadow} from '../brand';
+import {DUAL, colors, fonts, shadow} from '../brand';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
 import {SceneHeading} from './Heading';
@@ -34,7 +34,7 @@ export const StepsScene: React.FC<SceneProps> = (p) => {
             background: colors.line,
           }}
         >
-          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 4, background: colors.green}} />
+          <div style={{width: `${line * 100}%`, height: '100%', borderRadius: 4, background: DUAL}} />
         </div>
         {steps.map((step, i) => {
           const s = spring({frame: frame - reveals[i], fps, config: {damping: 14}});

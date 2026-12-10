@@ -1,68 +1,69 @@
 import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from 'remotion';
-import {COMPANY, colors, fonts} from '../brand';
+import {COMPANY, PRESENTER, fonts} from '../brand';
 import {LessonProps} from '../types';
-import {Logo} from './Logo';
+import {SplitPanels} from './SplitPanels';
 import {rise, useEnter} from './anim';
 
-/** Branded end card: next lesson, subscribe prompt and the trademark notice. */
+/** End card: the two brand halves, the next lesson, and the trademark notice. */
 export const EndCard: React.FC<{props: LessonProps}> = ({props}) => {
   const frame = useCurrentFrame();
-  const open = interpolate(frame, [0, 20], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
-  const logo = useEnter(10, 12);
-  const line1 = useEnter(18);
-  const line2 = useEnter(26);
+  const open = interpolate(frame, [0, 18], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const content = useEnter(8, 14);
+  const info = useEnter(22);
   const next = props.lesson.next;
   return (
-    <AbsoluteFill style={{clipPath: `circle(${open * 1500}px at 50% 50%)`}}>
-      <AbsoluteFill
-        style={{background: `linear-gradient(135deg, ${colors.greenDeep} 0%, ${colors.green} 55%, #5CC86A 100%)`}}
-      />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 26}}>
-        <div style={{transform: `scale(${logo})`}}>
-          <Logo size={170} style={{border: '4px solid rgba(255,255,255,0.9)'}} />
-        </div>
-        <div style={{...rise(line1), fontFamily: fonts.heading, fontWeight: 800, fontSize: 76, color: 'white'}}>
-          {COMPANY}
-        </div>
-        {next ? (
-          <div
-            style={{
-              ...rise(line2),
-              marginTop: 10,
-              background: 'rgba(255,255,255,0.16)',
-              border: '2px solid rgba(255,255,255,0.35)',
-              borderRadius: 24,
-              padding: '22px 40px',
-              color: 'white',
-              fontFamily: fonts.body,
-              fontSize: 34,
-              textAlign: 'center',
-            }}
-          >
-            <div style={{fontSize: 22, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.85}}>
-              Next &middot; {next.id}
+    <AbsoluteFill>
+      <SplitPanels open={open} content={Math.min(1, content)} logoSize={150}>
+        <div
+          style={{
+            ...rise(info, 24),
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 120,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 18,
+            color: 'white',
+            fontFamily: fonts.body,
+          }}
+        >
+          {next ? (
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.16)',
+                border: '2px solid rgba(255,255,255,0.4)',
+                borderRadius: 22,
+                padding: '16px 40px',
+                textAlign: 'center',
+                backdropFilter: 'blur(6px)',
+              }}
+            >
+              <span style={{fontSize: 22, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.85}}>Next &middot; {next.id}</span>
+              <span style={{fontFamily: fonts.heading, fontWeight: 700, fontSize: 36, marginLeft: 18}}>{next.title}</span>
             </div>
-            <div style={{fontFamily: fonts.heading, fontWeight: 700, marginTop: 6}}>{next.title}</div>
+          ) : null}
+          <div style={{fontSize: 28, opacity: 0.95}}>
+            with {PRESENTER.name} &middot; Subscribe for the full ERPNext course
           </div>
-        ) : null}
-        <div style={{...rise(line2), fontFamily: fonts.body, fontSize: 28, color: 'rgba(255,255,255,0.92)', marginTop: 10}}>
-          Subscribe for the full ERPNext course
         </div>
-      </AbsoluteFill>
+      </SplitPanels>
       <div
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          bottom: 44,
+          bottom: 36,
           textAlign: 'center',
           fontFamily: fonts.body,
           fontSize: 19,
-          color: 'rgba(255,255,255,0.75)',
+          color: 'rgba(255,255,255,0.78)',
+          opacity: info,
         }}
       >
-        ERPNext is a trademark of Frappe Technologies Pvt. Ltd. This course is produced independently by {COMPANY} and
-        is not affiliated with or endorsed by Frappe.
+        ERPNext and the ERPNext logo are trademarks of Frappe Technologies Pvt. Ltd. This course is produced independently
+        by {COMPANY} and is not affiliated with or endorsed by Frappe.
       </div>
     </AbsoluteFill>
   );

@@ -10,7 +10,10 @@
       "url": "https://docs.frappe.io/erpnext/introduction"
     }
   ],
-  "next": { "id": "S01E02", "title": "A first look around ERPNext" },
+  "next": {
+    "id": "S01E02",
+    "title": "A first look around ERPNext"
+  },
   "scenes": [
     {
       "id": "welcome",
@@ -21,21 +24,21 @@
         "subtitle": "The big picture in five minutes"
       },
       "narration": [
-        "Welcome to the WebPenter course on ERPNext.",
-        "In this first lesson, we answer one simple question: what is ERPNext, and why do so many businesses choose it?"
+        "Hello, and welcome to my ERPNext course.",
+        "In this first lesson, I'll answer one simple question: what is ERPNext, and why do so many businesses run on it?"
       ]
     },
     {
       "id": "definition",
-      "type": "quote",
+      "type": "statement",
       "data": {
-        "label": "The official definition",
-        "text": "ERPNext is business management software that helps companies stay on top of their operations.",
-        "source": "intro"
+        "eyebrow": "In one sentence",
+        "big": "Business management software",
+        "small": "Inventory, finance, projects and customers: your whole operation, under control."
       },
       "narration": [
-        "Let's start with the official definition from the ERPNext documentation.",
-        "ERPNext is business management software that helps companies stay on top of their operations, whether it's tracking inventory, managing finances, handling projects, or keeping customers happy."
+        "So, what is ERPNext? Put simply, it is business management software.",
+        "It keeps you on top of your whole operation: tracking inventory, managing finances, handling projects, and keeping your customers happy."
       ]
     },
     {
@@ -44,10 +47,10 @@
       "data": {
         "eyebrow": "In other words",
         "big": "Everything in one place",
-        "small": "The documentation calls it “the central nervous system for your business”."
+        "small": "Think of it as the central nervous system of your business."
       },
       "narration": [
-        "The documentation calls it the central nervous system for your business, bringing everything together in one place.",
+        "I like to think of it as the central nervous system of your business. Everything comes together in one place.",
         "So instead of one tool for invoices, another for stock, and a spreadsheet for customers, your whole business lives in one system."
       ]
     },
@@ -57,18 +60,30 @@
       "data": {
         "heading": "Why ERPNext?",
         "items": [
-          { "title": "A complete suite of tools", "text": "From assets to accounting to inventory, it is all built in." },
-          { "title": "No vendor lock-in", "text": "Open source: you own your data and can customise it." },
-          { "title": "Easy to use", "text": "A clean, modern interface." },
-          { "title": "Cost-effective", "text": "No sky-high licensing fees." }
+          {
+            "title": "A complete suite of tools",
+            "text": "From assets to accounting to inventory, it is all built in."
+          },
+          {
+            "title": "No vendor lock-in",
+            "text": "Open source: you own your data and can customise it."
+          },
+          {
+            "title": "Easy to use",
+            "text": "A clean, modern interface."
+          },
+          {
+            "title": "Cost-effective",
+            "text": "No sky-high licensing fees."
+          }
         ]
       },
       "narration": [
-        "So why ERPNext? The documentation gives four reasons.",
+        "So why ERPNext? Here are the four reasons I give my clients.",
         "First, a complete suite of tools. From assets to accounting to inventory, everything you need is built in.",
-        "Second, no vendor lock-in. Because it is open source, you own your data and you have the freedom to customise it.",
+        "Second, no vendor lock-in. It is open source, so you own your data and you are free to customise it.",
         "Third, it is easy to use, with a clean and modern interface.",
-        "And fourth, it is cost-effective. There are no sky-high licensing fees."
+        "And fourth, it is cost-effective. No sky-high licensing fees."
       ]
     },
     {
@@ -77,12 +92,30 @@
       "data": {
         "heading": "What ERPNext helps you do",
         "items": [
-          { "title": "Finance", "text": "Track your financial indicators" },
-          { "title": "Invoices", "text": "Track all invoices and payments" },
-          { "title": "Stock", "text": "Know what quantity is in stock" },
-          { "title": "KPIs", "text": "Identify and track key indicators" },
-          { "title": "Payroll", "text": "Manage employee payroll" },
-          { "title": "Quotations", "text": "Prepare quotations for customers" }
+          {
+            "title": "Finance",
+            "text": "Track your financial indicators"
+          },
+          {
+            "title": "Invoices",
+            "text": "Track all invoices and payments"
+          },
+          {
+            "title": "Stock",
+            "text": "Know what quantity is in stock"
+          },
+          {
+            "title": "KPIs",
+            "text": "Identify and track key indicators"
+          },
+          {
+            "title": "Payroll",
+            "text": "Manage employee payroll"
+          },
+          {
+            "title": "Quotations",
+            "text": "Prepare quotations for customers"
+          }
         ]
       },
       "narration": [
@@ -102,16 +135,28 @@
         "heading": "And a ton more",
         "compact": true,
         "items": [
-          { "title": "Assign tasks and follow up on them" },
-          { "title": "One database of customers, suppliers and contacts" },
-          { "title": "Track budgets and spending" },
-          { "title": "Selling prices based on real costs" },
-          { "title": "Maintenance schedule reminders" },
-          { "title": "Publish your website" }
+          {
+            "title": "Assign tasks and follow up on them"
+          },
+          {
+            "title": "One database of customers, suppliers and contacts"
+          },
+          {
+            "title": "Track budgets and spending"
+          },
+          {
+            "title": "Selling prices based on real costs"
+          },
+          {
+            "title": "Maintenance schedule reminders"
+          },
+          {
+            "title": "Publish your website"
+          }
         ]
       },
       "narration": [
-        "And that is not all. In the documentation's own words: and a ton more.",
+        "And that is just the start. There is a ton more.",
         "You can assign tasks and follow up on them, keep one database of all your customers, suppliers and contacts, and track your budgets and spending.",
         "It can work out an effective selling price from your actual raw material, machinery and effort costs, remind you about maintenance schedules, and even publish your website."
       ]
@@ -122,12 +167,18 @@
       "data": {
         "heading": "Under the hood",
         "items": [
-          { "title": "Frappe Framework", "text": "A full-stack web framework written in Python and JavaScript" },
-          { "title": "Frappe UI", "text": "A Vue-based library for a modern user interface" }
+          {
+            "title": "Frappe Framework",
+            "text": "A full-stack web framework written in Python and JavaScript"
+          },
+          {
+            "title": "Frappe UI",
+            "text": "A Vue-based library for a modern user interface"
+          }
         ]
       },
       "narration": [
-        "What is ERPNext built on? Two open-source projects.",
+        "What is ERPNext built on? Two open-source projects from Frappe.",
         "The first is the Frappe Framework, a full-stack web application framework written in Python and JavaScript. It provides the database layer, user authentication and a REST API.",
         "The second is Frappe UI, a Vue-based component library that gives ERPNext its modern user interface."
       ]
@@ -141,7 +192,7 @@
         "small": "Stay organised, automate the boring stuff, and focus on running your business."
       },
       "narration": [
-        "So who is ERPNext for? According to the documentation, whether you are a small business or a growing enterprise, ERPNext helps you stay organised, automate the boring stuff, and focus on what really matters: running your business."
+        "So who is ERPNext for? Whether you run a small business or a growing enterprise, ERPNext helps you stay organised, automate the boring stuff, and focus on what really matters: running your business."
       ]
     },
     {
@@ -150,16 +201,28 @@
       "data": {
         "heading": "Where to learn more",
         "steps": [
-          { "title": "Frappe School", "text": "Courses on Frappe Framework and ERPNext" },
-          { "title": "Documentation", "text": "docs.frappe.io/erpnext" },
-          { "title": "User Forum", "text": "discuss.frappe.io" },
-          { "title": "Telegram group", "text": "Instant help from the community" }
+          {
+            "title": "Frappe School",
+            "text": "Courses on Frappe Framework and ERPNext"
+          },
+          {
+            "title": "Documentation",
+            "text": "docs.frappe.io/erpnext"
+          },
+          {
+            "title": "User Forum",
+            "text": "discuss.frappe.io"
+          },
+          {
+            "title": "Telegram group",
+            "text": "Instant help from the community"
+          }
         ]
       },
       "narration": [
-        "Along with this course, there are four great places to keep learning.",
+        "Along with this course, here are four great places to keep learning.",
         "Frappe School, which has courses on the Frappe Framework and ERPNext.",
-        "The official documentation, which is extensive.",
+        "The official ERPNext documentation.",
         "The user forum, where you can talk with ERPNext users and service providers.",
         "And the Telegram group, for quick help from the community."
       ]
@@ -185,7 +248,7 @@
         "nextTitle": "A first look around ERPNext"
       },
       "narration": [
-        "That's it for this lesson. In the next one, we take a first look around ERPNext itself.",
+        "That's it for this lesson. In the next one, I'll take you on a first look around ERPNext itself.",
         "Thanks for watching, and see you in the next lesson."
       ]
     }

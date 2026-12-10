@@ -93,6 +93,7 @@ Free sources: YouTube Audio Library, Pixabay Music.
 
 ## Trademarks
 
-ERPNext is a trademark of Frappe Technologies Pvt. Ltd. This course is produced independently by
-WebPenter and is not affiliated with or endorsed by Frappe. Lesson facts come from the official
+ERPNext and the ERPNext logo are trademarks of Frappe Technologies Pvt. Ltd. The logo is shown
+unmodified (`video/public/brand/erpnext-logo.png`) to identify the subject of the course. This
+course is produced independently by WebPenter and is not affiliated with or endorsed by Frappe. Lesson facts come from the official
 [ERPNext documentation](https://docs.frappe.io/erpnext).

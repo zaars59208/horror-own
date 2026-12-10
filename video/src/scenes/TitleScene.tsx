@@ -1,5 +1,5 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {colors, fonts} from '../brand';
+import {DUAL, colors, fonts} from '../brand';
 import {rise, useEnter} from '../components/anim';
 import {SceneProps} from '../types';
 import {Frame} from './Frame';
@@ -23,7 +23,7 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
           fontWeight: 800,
           fontSize: 520,
           lineHeight: 1,
-          color: colors.green,
+          color: colors.blue,
           opacity: 0.08 * title,
           transform: `translateY(${interpolate(frame, [0, 300], [20, -20], {extrapolateRight: 'clamp'})}px)`,
         }}
@@ -64,7 +64,7 @@ export const TitleScene: React.FC<SceneProps> = (p) => {
       >
         {data.title}
       </h1>
-      <div style={{height: 12, width: 260 * bar, background: colors.green, borderRadius: 6, margin: '36px 0 30px'}} />
+      <div style={{height: 12, width: 260 * bar, background: DUAL, borderRadius: 6, margin: '36px 0 30px'}} />
       {data.subtitle ? (
         <div style={{...rise(sub), fontFamily: fonts.body, fontSize: 44, color: colors.muted, maxWidth: 1200}}>
           {data.subtitle}

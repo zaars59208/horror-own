@@ -1,7 +1,7 @@
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {COMPANY, colors, fonts} from '../brand';
+import {COMPANY, DUAL, colors, fonts} from '../brand';
 import {LessonProps} from '../types';
-import {Logo} from './Logo';
+import {ErpLogo, Logo} from './Logo';
 import {useEnter} from './anim';
 
 /** Header (episode tag + company mark) and the lesson progress bar. */
@@ -26,9 +26,10 @@ export const Chrome: React.FC<{props: LessonProps}> = ({props}) => {
           color: colors.muted,
         }}
       >
+        <ErpLogo size={48} />
         <span
           style={{
-            background: colors.green,
+            background: colors.blue,
             color: 'white',
             fontFamily: fonts.heading,
             fontWeight: 700,
@@ -62,7 +63,7 @@ export const Chrome: React.FC<{props: LessonProps}> = ({props}) => {
         {COMPANY}
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 8, background: colors.line}}>
-        <div style={{height: '100%', width: `${progress * 100}%`, background: colors.green}} />
+        <div style={{height: '100%', width: `${progress * 100}%`, background: DUAL}} />
       </div>
     </AbsoluteFill>
   );
