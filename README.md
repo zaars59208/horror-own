@@ -79,7 +79,23 @@ Copy `episodes/S01E01/episode.json` to `episodes/S01E02/episode.json` and edit i
 is the `narration` of each scene: a list of **beats** (one or two sentences each). The guide voice
 pauses a little between beats and longer between scenes. Each scene still has a `type` and
 `data` (see `pipeline/episode.py`); they name and organise the recording sheet but don't change
-the video. Optional `"voice"` at the top picks another Edge TTS voice for the guide (default
+the video.
+
+**Voice direction.** The recording sheet shows, above every line, a *mood* (warm, uneasy, hushed,
+whisper, character voice, shaken, dread, sudden, flat and still, ...) and a note on how to say
+that line, and marks with a red `‖` where to pause before a sentence. Write your own next to the
+narration with an optional `tones` list, one entry per beat (`null` lets the pipeline suggest
+one from the scene type and the words):
+
+```json
+"narration": ["Then it knocked. Once.", "Twice."],
+"tones": [
+  {"mood": "sudden", "tip": "'Once.' short and sharp, like the knock itself. Silence."},
+  null
+]
+```
+
+The moods and what each one means are in `pipeline/tone.py`. Optional `"voice"` at the top picks another Edge TTS voice for the guide (default
 `en-US-ChristopherNeural`, slowed down and lowered). Check your script with
 `python -m pipeline validate`.
 

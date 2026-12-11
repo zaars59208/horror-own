@@ -48,6 +48,7 @@ class Scene:
     type: str
     data: dict
     narration: list[str]
+    tones: list | None = None  # optional voice direction per beat (see pipeline/tone.py)
 
     @property
     def reveal_count(self) -> int:
@@ -95,7 +96,7 @@ def load(episode: str | Path) -> Episode:
         subtitle=raw.get("subtitle", ""),
         next=raw.get("next"),
         voice=raw.get("voice"),
-        scenes=[Scene(s["id"], s["type"], s["data"], list(s["narration"])) for s in raw["scenes"]],
+        scenes=[Scene(s["id"], s["type"], s["data"], list(s["narration"]), s.get("tones")) for s in raw["scenes"]],
         path=path,
     )
 
@@ -154,4 +155,17 @@ def validate(raw: dict) -> list[str]:
             out.append(f"{where}: narration must be a non-empty list of beats")
         elif any(not isinstance(b, str) or not b.strip() for b in narration):
             out.append(f"{where}: every narration beat must be non-empty text")
+        tones = scene.get("tones")
+        if tones is not None:
+            from .tone import MOODS
+            if not isinstance(tones, list) or (isinstance(narration, list) and len(tones) > len(narration)):
+                out.append(f"{where}: tones must be a list with at most one entry per narration beat")
+            else:
+                for j, t in enumerate(tones):
+                    if t is None:
+                        continue
+                    if not isinstance(t, dict) or t.get("mood") not in MOODS:
+                        out.append(f"{where}: tones[{j}] needs a mood, one of {', '.join(MOODS)}")
+                    elif not isinstance(t.get("tip", ""), str):
+                        out.append(f"{where}: tones[{j}].tip must be text")
     return out

@@ -168,3 +168,29 @@ def test_mixdown_places_voice_rain_and_thunder(tmp_path):
     assert at(1.5) == pytest.approx(0.05 + 0.1, abs=2e-3)    # + thunder
     assert at(2.5) == pytest.approx(0.05 + 0.1 + 0.5, abs=3e-3)  # + voice
     assert at(9.5) == pytest.approx(0.05, abs=2e-3)          # thunder stops after 8 s
+
+
+def test_tone_directions():
+    from pipeline import tone
+    les = episode.load("S01E01")
+    for sc in les.scenes:
+        dirs = tone.for_scene(sc.type, sc.narration, sc.tones)
+        assert len(dirs) == len(sc.narration) and all(d["mood"] in tone.MOODS for d in dirs)
+    # suggestions when a story has no tones of its own
+    assert tone.suggest("punch", "Then my mother's voice whispered: I know you're awake.", 3, 4)["mood"] == "whisper"
+    assert tone.suggest("punch", "Then it knocked. Once.", 1, 4)["mood"] == "sudden"
+    assert tone.suggest("callout", "It said: the last tenant did.", 1, 2)["mood"] in ("character", "flat")
+    assert tone.suggest("title", "Welcome in.", 0, 2)["mood"] == "warm"
+    assert tone.suggest("outro", "Sleep well.", 1, 2)["mood"] == "closing"
+    assert [p for _, p in tone.pauses("I found it. And I did everything right. Almost everything.")] == [False, True, False]
+
+
+def test_tone_validation():
+    base = {"id": "S01E02", "title": "t"}
+    scene = {"id": "s", "type": "title", "data": {"title": "x"}, "narration": ["a", "b"]}
+    ok = dict(base, scenes=[dict(scene, tones=[{"mood": "warm", "tip": "smile"}, None])])
+    assert episode.validate(ok) == []
+    bad = dict(base, scenes=[dict(scene, tones=[{"mood": "angry"}])])
+    assert any("needs a mood" in p for p in episode.validate(bad))
+    long = dict(base, scenes=[dict(scene, tones=[None, None, None])])
+    assert any("at most one entry" in p for p in episode.validate(long))

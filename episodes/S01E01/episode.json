@@ -16,6 +16,10 @@
       "narration": [
         "Some places are cheap because they're old. Some places are cheap because they're far from everything. And some places are cheap because of what happens there after three in the morning.",
         "This is the story of a cabin by a lake, a list of rules in a kitchen drawer, and the night I heard my mother's voice outside the door. Turn the lights down. Let's begin."
+      ],
+      "tones": [
+        {"mood": "warm", "tip": "Relaxed and close to the mic, a slight smile. Give each 'some places are cheap' a little more weight, then slow right down on 'after three in the morning'."},
+        {"mood": "hushed", "tip": "Drop lower on 'my mother's voice outside the door' and pause after it. 'Turn the lights down' is an invitation, almost playful. 'Let's begin.' Soft, then silence."}
       ]
     },
     {
@@ -30,6 +34,10 @@
       "narration": [
         "I was twenty-six, broke, and trying to finish a book I had been promising myself for three years. I needed somewhere quiet. Somewhere nobody would bother me.",
         "I found it. And I want you to know, before we go any further, that I did everything right. Almost everything."
+      ],
+      "tones": [
+        {"mood": "calm", "tip": "Conversational, a bit self-deprecating on 'broke'. 'Somewhere nobody would bother me' should sound like a wish you now regret."},
+        {"mood": "uneasy", "tip": "'I found it.' Flat. Then sincere, almost pleading: you did everything right. Long pause before 'Almost everything.' and drop it to nearly a whisper."}
       ]
     },
     {
@@ -45,6 +53,10 @@
       "narration": [
         "The listing said four hundred dollars a month. A furnished cabin on a lake, two hours from the nearest town, utilities included.",
         "I read it three times, waiting for the catch. There wasn't one. Not in the listing, anyway."
+      ],
+      "tones": [
+        {"mood": "calm", "tip": "Light, almost pleased. A bargain-hunter reading a great listing. This is the last normal moment."},
+        {"mood": "uneasy", "tip": "Slow on 'waiting for the catch'. 'There wasn't one.' Shrug in your voice. Pause, then 'Not in the listing, anyway.' quieter, with a knowing edge."}
       ]
     },
     {
@@ -65,6 +77,13 @@
         "Rule two. Never open the curtains facing the lake at night. A little strange. But that whole wall was glass, and I figured it was about keeping the heat in.",
         "Rule three. If someone knocks after three in the morning, count the knocks.",
         "And rule four. If there are three, do not answer. Whatever it sounds like. I laughed when I read that one. I actually laughed out loud, alone in that kitchen."
+      ],
+      "tones": [
+        {"mood": "uneasy", "tip": "Curious, a little amused: the key under the stone, the takeout menus. Slow down and lower on 'a single sheet of paper, typed on a typewriter'."},
+        {"mood": "reading", "tip": "Read 'Rule one. Lock the door before dark.' in a slightly flatter, typewritten voice. Then back to yourself: 'Fine.' Easy and confident."},
+        {"mood": "reading", "tip": "Rule voice for the rule; your own voice for 'A little strange', reasoning it away, still relaxed."},
+        {"mood": "reading", "tip": "Read it slowly and plainly. No reaction afterwards. Let the silence after 'count the knocks' do the work."},
+        {"mood": "reading", "tip": "Rule voice, slower: 'If there are three, do not answer. Whatever it sounds like.' Then a real little laugh at yourself, that dies in your throat on 'alone in that kitchen'."}
       ]
     },
     {
@@ -85,6 +104,13 @@
         "Night two. Footsteps on the porch, a little after three. Slow and heavy. They walked up to the door, and stopped, and stayed there. I didn't sleep.",
         "Night three. A single knock, at exactly three seventeen. Then nothing, for the rest of the night.",
         "Night four. Two knocks, closer together, like whoever it was had started to lose patience. That was the night I stopped laughing about rule four."
+      ],
+      "tones": [
+        {"mood": "haunted", "tip": "Quieter, reflective. Pause before 'because some part of me already knew' and say it to yourself."},
+        {"mood": "calm", "tip": "'Night one.' Like reading a diary heading. Peaceful: you can almost hear the water."},
+        {"mood": "tense", "tip": "Slow down on 'Slow and heavy'. Make the footsteps stop with your voice: pause after 'and stopped'. 'I didn't sleep.' Short and tight."},
+        {"mood": "tense", "tip": "Precise on 'exactly three seventeen', as if you checked the clock. 'Then nothing' with relief that you don't trust."},
+        {"mood": "sudden", "tip": "Tap the rhythm of 'Two knocks' with your voice, a little faster. Then the last sentence low and serious: the laughing is over."}
       ]
     },
     {
@@ -99,6 +125,11 @@
         "On the fifth night, I woke up at three sixteen. I don't know why. I was just awake, sitting up in the dark, listening.",
         "Then I heard it, right outside the door. Sweetheart, it's freezing out here. Open the door.",
         "It was my mother's voice. Not something like it. Hers. The way she says sweetheart when she's tired and worried. I was halfway to the door before I remembered that she lived four hundred miles away."
+      ],
+      "tones": [
+        {"mood": "hushed", "tip": "Barely above a whisper. Sleepy confusion on 'I don't know why', then very still on 'listening'. Leave a silence after."},
+        {"mood": "character", "tip": "Lead-in in your own hushed voice. Then become your mother: warm, tired, a little worried, completely normal. That's what makes it terrifying. 'Open the door.' Gentle, not scary."},
+        {"mood": "shaken", "tip": "'It was my mother's voice.' Stunned. 'Hers.' Its own word, with weight. Speed up on 'I was halfway to the door', then stop dead and slow down on 'she lived four hundred miles away'."}
       ]
     },
     {
@@ -119,6 +150,13 @@
         "The answer came back almost straight away. What? No, honey. I'm in bed. It's three a.m.",
         "I wrote back: someone is at my door. They sound exactly like you.",
         "And she sent back five words. Do not open that door."
+      ],
+      "tones": [
+        {"mood": "shaken", "tip": "Breathy, quick, a tremble. You're trying to keep your hands still."},
+        {"mood": "character", "tip": "Read your own text message as a whisper, typed in a panic."},
+        {"mood": "character", "tip": "Her reply in her real voice, sleepy and confused: 'What? No, honey. I'm in bed.' The '3 a.m.' slightly annoyed. Normal. Safe."},
+        {"mood": "shaken", "tip": "Your message, fast and breathless. Slow down on 'They sound exactly like you.'"},
+        {"mood": "flat", "tip": "Pause before 'Do not open that door.' Say all five words slowly and flatly, with a gap between each. Her fear, not yours."}
       ]
     },
     {
@@ -137,6 +175,12 @@
         "Then it knocked. Once.",
         "Twice. Slower this time, as if it was listening for me.",
         "And a third time, so hard the door shook in its frame. Then my mother's voice, right up against the wood, whispered: I know you're awake."
+      ],
+      "tones": [
+        {"mood": "dread", "tip": "Almost nothing in your voice. Long silence after 'there was nothing'. 'Just my heartbeat, and the wind.' Slow, like you're holding your breath."},
+        {"mood": "sudden", "tip": "'Then it knocked.' Low. Then 'Once.' Short and sharp, like the knock itself. Silence."},
+        {"mood": "dread", "tip": "'Twice.' Sharp, same as before. The rest slower and quieter: 'as if it was listening for me'. You are listening too."},
+        {"mood": "whisper", "tip": "Build on 'a third time, so hard the door shook' with your loudest line in the story, then cut straight down. The last line: a real, close whisper: 'I know you're awake.' Silence after."}
       ]
     },
     {
@@ -155,6 +199,12 @@
         "There were scratches on the outside of it. Deep ones. Five thin lines, over and over, right at the height of my face.",
         "There were footprints on the porch. Wet, bare footprints, coming up the steps from the lake. None going back.",
         "And when I picked up my phone, the messages were still there. But the number I had been texting wasn't my mother's. I had never seen it before. When I called it, a recording said it had been disconnected for eleven years."
+      ],
+      "tones": [
+        {"mood": "haunted", "tip": "Exhausted, flat. 'I made myself open the door' with effort, as if you're making yourself remember it now."},
+        {"mood": "dread", "tip": "Slow down on 'Deep ones'. Say 'right at the height of my face' quietly, almost touching your own face."},
+        {"mood": "dread", "tip": "Count the words out: 'Wet. Bare. Footprints.' Pause, then 'None going back.' Flat and still."},
+        {"mood": "flat", "tip": "Pick up speed through the phone part as the panic returns, then stop. Long pause. 'Disconnected for eleven years' said slowly and completely flat."}
       ]
     },
     {
@@ -168,6 +218,10 @@
       "narration": [
         "I packed the car in ten minutes. But before I left, I opened the kitchen drawer one last time. I think I needed to see the rules again, to prove to myself I hadn't imagined all of it.",
         "There was a fifth rule now, typed on the same typewriter, at the very bottom of the page. It said: thank you for not answering. The last tenant did."
+      ],
+      "tones": [
+        {"mood": "shaken", "tip": "Quick and nervous while packing. Slow down and quiet down when you open the drawer: you don't want to look, but you have to."},
+        {"mood": "flat", "tip": "Read the new rule in the typewriter voice: 'thank you for not answering.' Then a long pause. 'The last tenant did.' Flat, low, no emotion. Let it sit in silence."}
       ]
     },
     {
@@ -184,6 +238,11 @@
         "It has been two years. I finished the book in a small apartment in the city, with neighbors on every side and a door that opens onto a bright hallway.",
         "Most days, I tell myself it was a prank. A cruel local kid, a recording, a burner phone.",
         "But I know what I heard. It wasn't a recording. It had learned her voice. And it knew exactly which word she uses when she's worried about me."
+      ],
+      "tones": [
+        {"mood": "calm", "tip": "Lighter, relieved: city noises, neighbours, a bright hallway. You're safe now. Mostly."},
+        {"mood": "haunted", "tip": "Trying to convince yourself. A tired, hollow version of the 'reasonable' voice. 'A burner phone.' Trailing off."},
+        {"mood": "dread", "tip": "Turn quiet and certain. 'It had learned her voice.' Slow and low. Then the last sentence is the real horror: it knew the word. Say 'worried about me' softly."}
       ]
     },
     {
@@ -196,6 +255,10 @@
       "narration": [
         "So if you ever find a cabin that's a little too cheap, on a lake that's a little too quiet, check the kitchen drawer before you unpack. And if someone knocks after three in the morning...",
         "Count the knocks. Thank you for listening in the dark. Sleep well. If you can."
+      ],
+      "tones": [
+        {"mood": "closing", "tip": "Back to the fireside voice, a touch of a smile on 'a little too cheap'. Slow down on 'if someone knocks after three in the morning...' and let it hang."},
+        {"mood": "closing", "tip": "'Count the knocks.' Quiet and plain, like a rule. Pause. Then warm: 'Thank you for listening in the dark.' 'Sleep well.' Gentle. Pause. 'If you can.' Nearly a whisper. Silence."}
       ]
     }
   ]
