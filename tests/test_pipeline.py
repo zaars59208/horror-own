@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pipeline import align, episode, music, sfx, sync, timeline
+from pipeline import align, episode, sfx, timeline
 
 
 def words_for(text: str, start: float = 0.0, step: float = 0.4) -> list[align.Word]:
@@ -59,36 +59,6 @@ def test_srt_format():
     assert "Hello there." in srt and "2\n" in srt
 
 
-def test_sync_finds_offset():
-    rng = np.random.default_rng(1)
-    rate = 8000
-    speech = np.repeat(rng.random(400) > 0.5, rate // 20) * rng.standard_normal(400 * rate // 20) * 0.5
-    voice = speech
-    cam = np.concatenate([np.zeros(int(2.5 * rate)), speech * 0.3]) + rng.standard_normal(int(2.5 * rate) + len(speech)) * 0.01
-    offset, _ = sync.find_offset(voice.astype(np.float32), cam.astype(np.float32), rate)
-    assert offset == pytest.approx(2.5, abs=0.02)
-
-
-def test_reveal_frames():
-    assert timeline.reveal_frames(3, [10, 50, 90, 130], 200) == [50, 90, 130]
-    grouped = timeline.reveal_frames(6, [10, 100, 300], 500)
-    assert grouped == sorted(grouped) and grouped[0] == 100 and grouped[3] == 300
-    assert len(timeline.reveal_frames(4, [10], 300)) == 4
-
-
-def test_timeline_build_is_consistent():
-    les = episode.load("S01E01")
-    n = len(les.all_beats)
-    times = [1.0 + 3.0 * i for i in range(n)]
-    props = timeline.build(les, times, timeline.Media(voice="run/voice.wav", voice_duration=times[-1] + 3))
-    scenes = props["scenes"]
-    assert scenes[0]["from"] == props["introFrames"]
-    for a, b in zip(scenes, scenes[1:]):
-        assert a["from"] + a["durationInFrames"] == b["from"]
-        assert all(0 <= r < a["durationInFrames"] for r in a["reveals"])
-    assert props["durationInFrames"] > scenes[-1]["from"] + scenes[-1]["durationInFrames"]
-
-
 def test_horror_scene_rules():
     base = {"id": "S01E02", "title": "t", "scenes": []}
     def check(stype, data):
@@ -105,36 +75,96 @@ def test_horror_scene_rules():
     assert any("from must be" in p for p in check("chat", {"items": [{"title": "hi", "from": "mom"}]}))
 
 
-def test_sound_design_cues():
+def test_captions_are_five_to_seven_words():
+    text = ("Some places are cheap because they're old. Some places are cheap because they're far "
+            "from everything. And some places are cheap because of what happens there after three "
+            "in the morning. Let's begin.")
+    chunks = align.chunk_words(words_for(text))
+    assert [w.text for c in chunks for w in c] == text.split()
+    assert all(5 <= len(c) <= 9 for c in chunks)
+    assert sum(5 <= len(c) <= 7 for c in chunks) >= len(chunks) - 1
+    assert chunks[0][-1].text == "old."  # breaks at the sentence end once it has 5 words
+
+
+def test_caption_breaks_at_pauses_and_short_tails():
+    spoken = words_for("one two three four five", 0) + words_for("six seven eight", 10)
+    chunks = align.chunk_words(spoken)
+    assert [len(c) for c in chunks] == [8]  # a 3-word tail merges back
+    many = words_for(" ".join(f"w{i}" for i in range(12)))
+    assert [len(c) for c in align.chunk_words(many)] == [7, 5]
+    assert align.chunk_words([]) == []
+
+
+def test_word_times_follow_tts_words():
+    tokens = "I was twenty-six, broke, and tired.".split()
+    heard = [align.Word(t, 0.5 * i, 0.5 * i + 0.4) for i, t in
+             enumerate(["I", "was", "twenty", "six", "broke", "and", "tired"])]
+    out = align.word_times(tokens, heard, total=4.0)
+    assert [w.text for w in out] == tokens
+    assert [round(w.start, 2) for w in out] == [0.0, 0.5, 1.0, 2.0, 2.5, 3.0]
+
+
+def test_timeline_build():
     les = episode.load("S01E01")
-    times = [1.0 + 3.0 * i for i in range(len(les.all_beats))]
-    props = timeline.build(les, times, timeline.Media(voice="run/voice.wav", voice_duration=times[-1] + 3))
-    names = [s["src"].split("/")[-1] for s in props["sfx"]]
-    assert {"boom.wav", "impact.wav", "whoosh.wav", "toll0.wav", "whisper.wav", "stinger.wav",
-            "ping.wav", "type.wav", "heartbeat.wav"} <= set(names)
-    assert all(n[:-4] in sfx.EFFECTS for n in names)
-    assert all(0 <= s["from"] < props["durationInFrames"] for s in props["sfx"])
-    punch = next(s for s in props["scenes"] if s["type"] == "punch")
-    hits = {s["from"]: s["src"].split("/")[-1] for s in props["sfx"] if s["src"].endswith(("impact.wav", "stinger.wav"))}
-    assert [hits.get(punch["from"] + r) for r in punch["reveals"]] == ["impact.wav", "impact.wav", "stinger.wav"]
+    words = words_for(" ".join(b for _, _, b in les.all_beats), start=0.6)
+    props = timeline.build(les, words, "run/voice.wav", words[-1].end + 0.5)
+    caps, total = props["captions"], props["durationInFrames"]
+    assert props["voice"]["from"] == timeline.f(timeline.LEAD_SECONDS)
+    assert sum(len(c["words"]) for c in caps) == len(words)
+    for a, b in zip(caps, caps[1:]):
+        assert a["from"] < a["to"] <= b["from"]
+        assert [w["from"] for w in a["words"]] == sorted(w["from"] for w in a["words"])
+        assert a["from"] <= a["words"][0]["from"]
+    flashes = props["flashes"]
+    assert flashes[0]["from"] < props["voice"]["from"] and flashes[-1]["from"] < total
+    gaps = [b["from"] - a["from"] for a, b in zip(flashes, flashes[1:-1])]
+    assert all(g >= timeline.f(timeline.FLASH_GAP[0] * 0.7) for g in gaps)
+    # one thunder clap on every flash
+    assert [s["from"] for s in props["sfx"]] == [fl["from"] for fl in flashes]
+    assert all(s["src"].split("/")[-1][:-4] in sfx.EFFECTS for s in props["sfx"])
 
 
-def test_effects_are_clean():
-    for name, fn in sfx.EFFECTS.items():
-        x = fn()
-        assert 0.2 < np.abs(x).max() <= 0.95, name
-        assert np.isfinite(x).all(), name
+def test_rain_loops_seamlessly_and_thunder_is_clean():
+    x = sfx.rain(seconds=4.0)
+    assert np.isfinite(x).all() and 0.5 < np.abs(x).max() <= 0.95
+    # the loop point is no louder a jump than any other sample-to-sample step
+    steps = np.abs(np.diff(x))
+    assert abs(float(x[0] - x[-1])) <= steps.max()
+    for i in range(sfx.THUNDER_VARIANTS):
+        t = sfx.thunder(i)
+        r = sfx.RATE
+        assert np.isfinite(t).all() and 0.5 < np.abs(t).max() <= 0.95
+        early = np.sqrt(np.mean(t[: int(0.4 * r)] ** 2))
+        late = np.sqrt(np.mean(t[-int(1.0 * r):] ** 2))
+        assert early > 5 * late  # the crack is right on the flash, then it dies away
 
 
-def test_score_length_and_ducking():
-    rate = 48_000
-    voice = np.zeros(int(12 * rate), dtype=np.float32)
-    voice[4 * rate : 8 * rate] = 0.3 * np.sin(np.arange(4 * rate) * 2 * np.pi * 200 / rate)
-    x = music.score(total=16.0, intro=2.0, end_card=12.0, voice=voice, voice_rate=rate, voice_offset=2.0)
-    r = music.MUSIC_RATE
-    assert len(x) == int(16.0 * r)
-    assert np.abs(x).max() < 1.0
-    rms = lambda a, b: np.sqrt(np.mean(x[int(a * r) : int(b * r)] ** 2))
-    assert rms(7.0, 9.5) < 0.6 * rms(10.4, 10.9)  # quieter while the voice speaks
-    assert rms(11.3, 11.95) < 0.01 * rms(10.4, 10.9)  # the drop: silence before the end card
-    assert rms(12.2, 13.0) > 0.2 * rms(10.4, 10.9)  # ...then the end card hits
+def test_render_chunks_cover_every_frame():
+    from pipeline import assemble
+    for total in (1, 900, 1200, 1201, 14_400, 90_000):
+        parts = assemble.chunks(total)
+        frames = [tuple(map(int, c.split("-"))) for c in parts]
+        assert frames[0][0] == 0 and frames[-1][1] == total - 1
+        assert all(b[0] == a[1] + 1 and a[0] <= a[1] for a, b in zip(frames, frames[1:]))
+        assert len(parts) <= assemble.MAX_CHUNKS
+
+
+def test_mixdown_places_voice_rain_and_thunder(tmp_path):
+    from pipeline import assemble, audio
+    rate = audio.RATE
+    (tmp_path / "run" / "sfx").mkdir(parents=True)
+    audio.write_wav(tmp_path / "run" / "voice.wav", np.full(rate, 0.5, dtype=np.float32))
+    audio.write_wav(tmp_path / "run" / "sfx" / "rain.wav", np.full(rate // 2, 0.1, dtype=np.float32))
+    audio.write_wav(tmp_path / "run" / "sfx" / "thunder0.wav", np.full(rate * 20, 0.2, dtype=np.float32))
+    props = {"fps": 30, "durationInFrames": 360,
+             "voice": {"src": "run/voice.wav", "from": 60},
+             "rain": {"src": "run/sfx/rain.wav", "volume": 0.5},
+             "sfx": [{"src": "run/sfx/thunder0.wav", "from": 30, "volume": 0.5}]}
+    x = assemble.mixdown(props, tmp_path)
+    at = lambda s: float(x[int(s * rate)])
+    assert len(x) == 12 * rate
+    assert at(0.0) == pytest.approx(0.0, abs=1e-3)           # rain fades in
+    assert at(0.9) == pytest.approx(0.05, abs=2e-3)          # rain only (looped)
+    assert at(1.5) == pytest.approx(0.05 + 0.1, abs=2e-3)    # + thunder
+    assert at(2.5) == pytest.approx(0.05 + 0.1 + 0.5, abs=3e-3)  # + voice
+    assert at(9.5) == pytest.approx(0.05, abs=2e-3)          # thunder stops after 8 s

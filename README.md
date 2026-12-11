@@ -1,54 +1,51 @@
 <h1 align="center">Hollow Hours · horror story video pipeline</h1>
-<p align="center">Cinematic horror story videos made from a script, told in <b>your</b> voice, with an original score and sound design, rendered in GitHub Actions.</p>
+<p align="center">Horror stories told in <b>your</b> voice over a storm: rain, lightning, a witch in the dark, and every word bleeding onto the screen as you say it. Rendered in GitHub Actions.</p>
 
 ---
 
 ## How it works
 
 ```
- Your story ──► episodes/S01E01/episode.json      (scenes + narration beats)
+ Your story ──► episodes/S01E01/episode.json      (the narration, in beats)
                          │
    Workflow 1  "Guide voice + preview"
                          ├─► S01E01-guide.mp3             AI guide voice (free Edge TTS), slow and low
                          ├─► S01E01-recording-sheet.html  the story, scene by scene, with delivery tips
-                         └─► S01E01-preview.mp4           the whole video: guide voice, score, sound effects
+                         └─► S01E01-preview.mp4           the whole video, voiced by the guide
                          │
-   You  ──► record voice.mp3 and/or facecam.mp4 (your pace, your words)
-        ──► upload them to a GitHub Release called rec-S01E01
+   You  ──► record voice.mp3 (your pace, your words)
+        ──► upload it to a GitHub Release called rec-S01E01
                          │
    Workflow 2  "Final video"
                          ├─ cleans your voice (FFmpeg: denoise, EQ, compression, -16 LUFS)
-                         ├─ finds every word you said (faster-whisper)
-                         ├─ matches your words to the script, so every line and every scare lands when you say it
-                         ├─ syncs the facecam to your voice using the camera's own sound
-                         ├─ composes a score cut to your exact timing, ducked under your voice
-                         ├─► S01E01-final.mp4             1080p, cinematic, sound design, facecam bubble
+                         ├─ finds every word you said and when (faster-whisper)
+                         ├─► S01E01-final.mp4             1080p, the captions bleed on as you speak
                          ├─► S01E01-captions.srt          upload to YouTube as a subtitle track
-                         └─► REPORT.md                    match quality and scene timings
+                         └─► REPORT.md                    how much of the script was matched
 ```
 
-Nothing heavy has to run on your laptop: text-to-speech, speech recognition, FFmpeg, music and
-rendering all run in GitHub Actions.
+Both workflows render the video in parallel: a *prepare* job makes the voice and the timeline,
+up to 20 machines each draw a slice of the video, and an *assemble* job joins the slices and lays
+the sound under them (`.github/workflows/render.yml`). A 7-minute story takes about half an hour.
 
 ## The look and sound
 
-- **Visuals:** near-black with cold moonlight, two layers of drifting fog, falling ash, a red glow
-  from below, a light that sometimes flickers like a failing bulb, heavy film grain and a deep
-  vignette. Bone-white and blood-red type: Cinzel for titles, Oswald for the big lines and scares,
-  IM Fell English italic for things people (or other things) say, Special Elite for typed notes.
-- **Intro:** darkness; the logo stutters in and out under a riser, then slams on with the boom, a
-  red flash, a glitch and a shake.
-- **End card:** the channel mark, the next story, and *Subscribe · if you dare*.
-- **Sound effects** (`pipeline/sfx.py`, made with NumPy): `boom` (a dissonant braam), `impact`,
-  `hit`, `whoosh`, `riser`, `stinger` (the jump scare: a screeching string cluster on a hit),
-  `heartbeat`, `whisper`, `ping` (a message tone gone wrong), `type` (a typewriter key), and a
-  falling church bell `toll0`–`toll5`.
-- **Music** (`pipeline/music.py`): an original score, composed fresh for every video and cut to its
-  exact length. D minor at 60 BPM (Dm–Bb–Gm–A with a flat 9), with a low drone and wind under
-  everything. It opens with dark pads and a warped music box; the music box fades and a slow
-  heartbeat replaces it; near the end the heartbeat doubles and a screeching string cluster creeps
-  in. Then everything cuts to **silence** under the riser, and the end card lands on a low hit and
-  a chord that never resolves. It drops while you speak and comes back up in your pauses.
+One continuous shot, nothing else on screen:
+
+- **The storm:** a night sky of heavy, drifting clouds over a line of dead trees, rain falling in
+  three depths (fine and far, close and fast) with splashes on the ground, and mist.
+- **Lightning:** a strike every 9 to 17 seconds (and one to open and one to close): a jagged bolt
+  with forks, the clouds lit from inside, the whole scene flickering white-blue 2 to 4 times.
+- **The witch** on the left (`video/public/witch.jpg`): red LED eyes that burn and pulse and
+  flare with the lightning, sharp yellow teeth, the gnarled wooden stick in her left hand. She
+  breathes, and every strike lights her up.
+- **Bleeding captions** in the middle: 5 to 7 words at a time, following the voice. Each word
+  soaks onto the screen in fresh red the moment it is spoken, then drips: blood runs down from the
+  letters, slows, and fat drops fall from the longest drips. The blood darkens as it dries.
+  An SVG "goo" filter makes drips and letters merge like a liquid, with a wet shine.
+- **Sound:** the voice, heavy rain under everything (a seamless loop), and a thunder clap on
+  every flash: a tearing crack right on the light, then a long rolling rumble. All of it is
+  synthesised with NumPy in `pipeline/sfx.py`, so there is nothing to license.
 
 ## Free tools used
 
@@ -58,10 +55,9 @@ rendering all run in GitHub Actions.
 | Guide voice | [edge-tts](https://github.com/rany2/edge-tts) (Microsoft Edge neural voices) | LGPL/GPL tool, free service |
 | Word timings | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT |
 | Audio/video processing | [FFmpeg](https://ffmpeg.org) | LGPL/GPL |
-| Sound effects | Synthesised with NumPy in `pipeline/sfx.py` (no downloads, no licences) | yours |
-| Background music | Composed and synthesised with NumPy in `pipeline/music.py` (royalty-free, no Content ID claims) | yours |
-| Logo | Drawn in code (`video/src/components/Logo.tsx`) | yours |
-| Fonts | Cinzel, Oswald, Inter, IM Fell English, Special Elite via `@remotion/google-fonts` | OFL |
+| Rain and thunder | Synthesised with NumPy in `pipeline/sfx.py` (no downloads, no licences) | yours |
+| Witch picture | Generated with FLUX.1 [schnell] (Apache-2.0 model), mirrored and retouched | yours |
+| Fonts | Oswald via `@remotion/google-fonts` | OFL |
 
 ## Make a video
 
@@ -69,51 +65,32 @@ rendering all run in GitHub Actions.
    Download the `S01E01-guide` artifact when it finishes.
 2. **Record.** Read the recording sheet, listen to the guide, then tell the story yourself. Tips:
    - Record at night in a quiet room, close to the mic. Low and slow: you're telling a secret.
-   - **Pause before the scare.** The video stretches each scene to fit you, so take your time.
+   - **Pause before the scare.** The captions follow you, so take your time.
    - If you make a mistake, pause and say the whole sentence again.
-   - Recording facecam **with sound** is enough. A separate, better mic file (`voice.mp3`) is
-     optional: it is synced to the camera automatically.
+   - A phone video works too (`facecam.mp4`): only its sound is used.
 3. **Upload.** Repo → Releases → *Draft a new release* → tag `rec-S01E01` → drag in
-   `voice.mp3` and/or `facecam.mp4` → *Publish* (mark it as a pre-release so it stays tidy).
+   `voice.mp3` → *Publish* (mark it as a pre-release so it stays tidy).
 4. **Actions → "2 - Final video" → Run workflow** (episode `S01E01`).
    Download `S01E01-final` and check `REPORT.md` first.
 
 ## Writing a new story
 
-Copy `episodes/S01E01/episode.json` to `episodes/S01E02/episode.json` and edit it. Each scene has a
-`type`, its `data`, and `narration`: a list of **beats** (one or two sentences each). In list
-scenes (`punch`, `contrast`, `bullets`, `grid`, `steps`, `note`, `chat`), item 1 appears when beat
-2 starts, item 2 with beat 3, and so on. Each one lands with its own sound effect.
-
-| type | data | what it looks like |
-|---|---|---|
-| `title` | `kicker`, `title`, `subtitle` | engraved title that comes into focus out of the dark, last word in red |
-| `statement` | `eyebrow`, `big`, `small`, `highlight: [words]` | one huge line, word by word, surfacing out of the dark |
-| `punch` | `heading`, `items: [{title}]` | the scare: one short line per beat, slammed in with a shake and a glitch. The last line lands on the `stinger` |
-| `quote` | `text`, `author`, `role` | something someone said, in old-print italic; the words surface as they are read |
-| `note` | `heading`, `items: [{title}]` | a typed sheet of old paper (rules, a letter, a diary): each line types itself out |
-| `chat` | `heading` (contact), `label` (clock), `items: [{title, from: me/them}]` | text messages on a phone in the dark, with a typing indicator before each reply |
-| `number` | `eyebrow`, `value`, `decimals`, `prefix`, `suffix`, `label`, `small` | a number that counts up and lands with an impact |
-| `contrast` | `heading`, `items: [{title, text}, {title, text}]` | what you tell yourself *but* the truth; the first side gets struck out |
-| `bullets` | `heading`, `items: [{title, text}]`, `compact` | numbered rows; the current one glows |
-| `grid` | `heading`, `items: [{title, text}]` | evidence cards that appear one by one |
-| `steps` | `heading`, `steps: [{title, text}]` | a timeline (night 1, night 2, ...): a bell tolls lower at each step |
-| `callout` | `tone` (`warning`/`secret`/`rule`), `title`, `text` | a panel waiting in the dark; the text lands with the stinger on beat 2. `rule` types itself out |
-| `outro` | `title`, `nextLabel`, `nextTitle` | next-story teaser, then the closing line in red |
-
-Optional `"voice"` at the top of the file picks another Edge TTS voice for the guide (the default
-is `en-US-ChristopherNeural`, slowed down and lowered). Check your script with
+Copy `episodes/S01E01/episode.json` to `episodes/S01E02/episode.json` and edit it. What is spoken
+is the `narration` of each scene: a list of **beats** (one or two sentences each). The guide voice
+pauses a little between beats and longer between scenes. Each scene still has a `type` and
+`data` (see `pipeline/episode.py`); they name and organise the recording sheet but don't change
+the video. Optional `"voice"` at the top picks another Edge TTS voice for the guide (default
+`en-US-ChristopherNeural`, slowed down and lowered). Check your script with
 `python -m pipeline validate`.
 
 ## Make it yours
 
-- **Channel name, tagline, presenter:** `CHANNEL`, `TAGLINE` and `PRESENTER` in `video/src/brand.ts`.
-  The presenter's name appears beside the facecam for the first 6 seconds.
-- **Colours and fonts:** `colors` and `fonts` in the same file.
-- **Your own music:** put one `.mp3` in `video/public/music/` and add it with `git add -f`
-  (audio files are git-ignored). It is used instead of the generated score, at a low volume.
-- **Your own sound effects:** put `.wav` files named like the built-in ones (`stinger.wav`,
-  `boom.wav`, …) in `video/public/sfx-custom/`.
+- **The witch:** replace `video/public/witch.jpg` (a tall picture on a dark background works
+  best), then set its pixel `size`, the `eyes` (centres as fractions of the picture) and
+  `eyeRadius` in `WITCH` in `video/src/brand.ts`.
+- **Captions:** position, width, size and the two blood colours are in `CAPTION` in the same file.
+- **Your own rain or thunder:** put `.wav` files named `rain.wav` or `thunder0.wav`–`thunder3.wav`
+  (48 kHz) in `video/public/sfx-custom/`.
 
 ## Development
 
@@ -126,6 +103,7 @@ npm run studio                              # optional: browse the scenes (silen
 
 Running it locally works too if you have FFmpeg installed: `pip install -e ".[cloud]"`, then
 `python -m pipeline guide S01E01`, then
-`cd video && npx remotion render src/index.ts Episode ../build/S01E01/preview.mp4 --props=../build/S01E01/props.json`.
+`cd video && npx remotion render src/index.ts Episode ../build/S01E01/preview.mp4 --props=../build/S01E01/props.json`
+(slow: the blood is expensive to draw, which is why Actions renders in parallel).
 
 The sample story, *The Third Knock*, is original fiction written for this channel.

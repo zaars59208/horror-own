@@ -4,11 +4,14 @@
   guide EPISODE                       TTS guide voice + recording sheet + score + preview props
   final EPISODE [--voice F] [--facecam F]   your voice/facecam matched to the script
   stills EPISODE VIDEO                review frames from a rendered video
+  chunks EPISODE                      frame ranges for rendering in parallel (JSON)
+  assemble EPISODE OUT PART [PART ...]   join rendered slices and lay the sound under them
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -39,7 +42,23 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("stills")
     st.add_argument("episode")
     st.add_argument("video", type=Path)
+    ch = sub.add_parser("chunks")
+    ch.add_argument("episode")
+    asm = sub.add_parser("assemble")
+    asm.add_argument("episode")
+    asm.add_argument("out", type=Path)
+    asm.add_argument("parts", type=Path, nargs="+")
     args = p.parse_args(argv)
+
+    if args.cmd in ("chunks", "assemble"):
+        from . import assemble
+        props_path = ROOT / "build" / args.episode / "props.json"
+        if args.cmd == "chunks":
+            props = json.loads(props_path.read_text(encoding="utf-8"))
+            print(json.dumps(assemble.chunks(props["durationInFrames"])))
+        else:
+            assemble.run(props_path, PUBLIC_RUN.parent, args.parts, args.out)
+        return 0
 
     if args.cmd == "stills":
         from . import stills

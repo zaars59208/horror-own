@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "horror-video-pipeline"
 version = "1.0.0"
-description = "Turns horror stories into cinematic videos with your own voice, facecam, an original score and sound design"
+description = "Turns horror stories into storm-lit videos with your own voice and bleeding captions"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 

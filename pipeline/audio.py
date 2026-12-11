@@ -91,14 +91,3 @@ def trim(src: Path, dst: Path, start: float) -> Path:
 def to_mp3(src: Path, dst: Path) -> Path:
     run(["-i", str(src), "-c:a", "libmp3lame", "-b:a", "192k", str(dst)])
     return dst
-
-
-def prepare_facecam(src: Path, dst: Path, start: float, size: int = 540) -> Path:
-    """Square, centre-cropped, 30 fps H.264 copy of the facecam starting at ``start`` seconds.
-    Phone videos (rotated, variable frame rate, HEVC) all come out the same way."""
-    vf = f"crop='min(iw,ih)':'min(iw,ih)',scale={size}:{size},fps=30,format=yuv420p"
-    run([
-        "-ss", f"{max(0.0, start):.3f}", "-i", str(src), "-an", "-vf", vf,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst),
-    ])
-    return dst

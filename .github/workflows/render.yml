@@ -1,0 +1,104 @@
+name: Render (parallel slices)
+
+# Called by "1 - Guide voice + preview" and "2 - Final video" once the props are ready.
+# The storm and the bleeding captions are heavy to draw, so the video is rendered in silent
+# slices on many machines at once, then joined and given its sound (voice, rain, thunder).
+
+on:
+  workflow_call:
+    inputs:
+      episode:
+        required: true
+        type: string
+      chunks:
+        description: JSON list of frame ranges, from `python -m pipeline chunks`
+        required: true
+        type: string
+      video:
+        description: File name of the finished video, e.g. S01E01-preview.mp4
+        required: true
+        type: string
+      artifact:
+        description: Name of the artifact to upload
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  slice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        frames: ${{ fromJson(inputs.chunks) }}
+    env:
+      EPISODE: ${{ inputs.episode }}
+      FRAMES: ${{ matrix.frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-render
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared
+          path: .
+      - name: Render frames ${{ matrix.frames }}
+        id: render
+        working-directory: video
+        run: |
+          part=$(printf "part-%06d" "${FRAMES%-*}")
+          echo "part=$part" >> "$GITHUB_OUTPUT"
+          npx remotion render src/index.ts Episode "../parts/$part.mp4" \
+            --props="../build/$EPISODE/props.json" --frames="$FRAMES" --muted --concurrency=4 --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.render.outputs.part }}
+          path: parts/*.mp4
+          retention-days: 1
+
+  assemble:
+    needs: slice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EPISODE: ${{ inputs.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and the pipeline
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Join slices, mix voice + rain + thunder
+        run: |
+          ls -la parts
+          python -m pipeline assemble "$EPISODE" "build/$EPISODE/${{ inputs.video }}" $(ls parts/*.mp4 | sort)
+      - name: Review stills
+        run: python -m pipeline stills "$EPISODE" "build/$EPISODE/${{ inputs.video }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: |
+            build/${{ inputs.episode }}/*.mp4
+            build/${{ inputs.episode }}/*.mp3
+            build/${{ inputs.episode }}/*.html
+            build/${{ inputs.episode }}/*.srt
+            build/${{ inputs.episode }}/REPORT.md
+            build/${{ inputs.episode }}/timing.json
+            build/${{ inputs.episode }}/contact-sheet.jpg
+            build/${{ inputs.episode }}/stills/
+          retention-days: 30

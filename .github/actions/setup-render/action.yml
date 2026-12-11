@@ -1,0 +1,16 @@
+name: Set up renderer
+description: Node + Remotion and the headless browser (all a render slice needs)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+        cache: npm
+        cache-dependency-path: video/package-lock.json
+    - name: Install video engine
+      shell: bash
+      working-directory: video
+      run: |
+        npm ci
+        npx remotion browser ensure

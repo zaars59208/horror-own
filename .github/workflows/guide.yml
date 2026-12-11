@@ -1,7 +1,8 @@
 name: 1 - Guide voice + preview
 
-# Makes the AI guide voice (free Edge TTS), the recording sheet, and a full preview video
-# voiced by the guide. Listen/watch, then record your own voice and facecam.
+# Makes the AI guide voice (free Edge TTS), the recording sheet, and a full preview video voiced
+# by the guide: storm, rain and lightning, the witch, and the story bleeding onto the screen.
+# Listen/watch, then record your own voice.
 
 on:
   workflow_dispatch:
@@ -19,41 +20,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  guide:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       EPISODE: ${{ inputs.episode }}
+    outputs:
+      chunks: ${{ steps.chunks.outputs.chunks }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - name: Guide voice, recording sheet and timeline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install FFmpeg and the pipeline
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -e ".[cloud]"
+      - name: Guide voice, recording sheet, captions and timeline
         run: python -m pipeline guide "$EPISODE"
-      - name: Render preview video
-        working-directory: video
+      - name: Plan the parallel render
+        id: chunks
         run: |
-          npx remotion render src/index.ts Episode "../build/$EPISODE/$EPISODE-preview.mp4" \
-            --props="../build/$EPISODE/props.json" --concurrency=4 --log=info
-      - name: Review stills
-        run: python -m pipeline stills "$EPISODE" "build/$EPISODE/$EPISODE-preview.mp4"
-      - name: Summary
-        run: |
+          chunks=$(python -m pipeline chunks "$EPISODE")
+          echo "chunks=$chunks" >> "$GITHUB_OUTPUT"
           {
             echo "## $EPISODE guide is ready"
             echo
-            echo "Download the **$EPISODE-guide** artifact below. It contains:"
+            echo "The preview video is rendering in $(echo "$chunks" | python -c 'import json,sys; print(len(json.load(sys.stdin)))') parallel slices."
+            echo "When it's done, download the **$EPISODE-guide** artifact. It contains:"
             echo "- \`$EPISODE-guide.mp3\`: the AI guide voice to record over"
             echo "- \`$EPISODE-recording-sheet.html\`: the script, scene by scene (open in a browser)"
-            echo "- \`$EPISODE-preview.mp4\`: the full video with the guide voice, score and sound design"
+            echo "- \`$EPISODE-preview.mp4\`: the full video with the guide voice, rain and thunder"
+            echo "- \`$EPISODE-captions.srt\`: subtitles for YouTube"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.episode }}-guide
+          name: prepared
           path: |
-            build/${{ inputs.episode }}/*.mp3
-            build/${{ inputs.episode }}/*.mp4
-            build/${{ inputs.episode }}/*.html
+            build/${{ inputs.episode }}/props.json
             build/${{ inputs.episode }}/timing.json
-            build/${{ inputs.episode }}/contact-sheet.jpg
-            build/${{ inputs.episode }}/stills/
-          retention-days: 30
+            build/${{ inputs.episode }}/*.mp3
+            build/${{ inputs.episode }}/*.html
+            build/${{ inputs.episode }}/*.srt
+            video/public/run/
+          retention-days: 1
+
+  render:
+    needs: prepare
+    uses: ./.github/workflows/render.yml
+    with:
+      episode: ${{ inputs.episode }}
+      chunks: ${{ needs.prepare.outputs.chunks }}
+      video: ${{ inputs.episode }}-preview.mp4
+      artifact: ${{ inputs.episode }}-guide

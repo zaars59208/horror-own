@@ -1,10 +1,9 @@
-"""The final cut: your voice + facecam, matched to the script.
+"""The final cut: your voice, with the story bleeding onto the screen as you say it.
 
-1. Clean the voice (noise, rumble, loudness).
+1. Clean the voice (noise, rumble, loudness). A facecam video works too: its sound is used.
 2. Transcribe it with faster-whisper to get the time of every word.
-3. Match those words to the script so each scene and bullet appears when you say it.
-4. Line up the facecam with the voice using the camera's own microphone track.
-5. Write captions (SRT) for YouTube and the props for the Remotion render.
+3. Check the words against the script (the report says how much of it you read).
+4. Write the props for the Remotion render (captions follow your words exactly) and an SRT.
 """
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ import os
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from . import align, audio, music, sfx, sync, timeline
+from . import align, audio, sfx, timeline
 from .episode import Episode
 
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small.en")
@@ -62,9 +61,8 @@ def run(episode: Episode, build: Path, public_run: Path, voice: Path | None, fac
     total = audio.duration(voice_wav)
     (build / "words.json").write_text(json.dumps([w.__dict__ for w in words], indent=1), encoding="utf-8")
 
-    # 3. Match to script
+    # 3. Check against the script
     beats_text = [text for _, _, text in episode.all_beats]
-    times = align.beat_start_times(beats_text, words, total)
     script_words = align.normalise(" ".join(beats_text))
     heard_words = align.normalise(" ".join(w.text for w in words))
     match = SequenceMatcher(None, script_words, heard_words, autojunk=False)
@@ -74,40 +72,15 @@ def run(episode: Episode, build: Path, public_run: Path, voice: Path | None, fac
                f"- Script words matched in your recording: **{coverage:.0%}**"
                + ("  (low: check you recorded the right episode)" if coverage < 0.6 else "")]
 
-    # 4. Facecam
-    media = timeline.Media(voice="run/voice.wav", voice_duration=total)
-    if facecam:
-        offset, confidence = 0.0, None
-        if voice is not None:
-            if audio.has_audio(facecam):
-                v, rate = audio.read_wav(audio.to_wav(clean, work / "v8k.wav", rate=8000, extra=["-t", "240"]))
-                c, _ = audio.read_wav(audio.to_wav(facecam, work / "c8k.wav", rate=8000, extra=["-t", "240"]))
-                offset, confidence = sync.find_offset(v, c, rate)
-            else:
-                report.append("- WARNING: facecam has no sound, so it was assumed to start with the voice.")
-        cam_start = t0 + offset
-        delay = 0.0
-        if cam_start < 0:
-            delay, cam_start = -cam_start, 0.0
-        audio.prepare_facecam(facecam, public_run / "facecam.mp4", cam_start)
-        media.facecam, media.facecam_delay = "run/facecam.mp4", delay
-        report.append(f"- Facecam offset vs voice: {offset:+.2f} s"
-                      + (f" (sync confidence {confidence:.2f}; under 1.3 means please check lip-sync)"
-                         if confidence is not None else " (same file as the voice)"))
-
+    # 4. Props and captions
     sfx.generate_all(public_run / "sfx")
-    props = timeline.build(episode, times, media)
-    voice_samples, voice_rate = audio.read_wav(voice_wav)
-    music.attach(props, public_run, voice_samples, voice_rate)
+    props = timeline.build(episode, words, "run/voice.wav", total)
     timeline.write(props, build / "props.json")
-
-    # 5. Captions on the video's own timeline
-    cues = align.caption_cues(words, offset=timeline.INTRO_SECONDS)
+    cues = align.caption_cues(words, offset=timeline.LEAD_SECONDS)
     (build / f"{episode.id}-captions.srt").write_text(align.to_srt(cues), encoding="utf-8")
 
-    report += ["", "| # | Scene | Starts at |", "|---|---|---|"]
-    for k, s in enumerate(props["scenes"]):
-        report.append(f"| {k + 1} | {s['id']} | {s['from'] / timeline.FPS:.1f} s |")
+    report += [f"- On-screen captions: {len(props['captions'])}, lightning strikes: {len(props['flashes'])}",
+               f"- Video length: {props['durationInFrames'] / timeline.FPS:.1f} s"]
     (build / "REPORT.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report), flush=True)
     return props

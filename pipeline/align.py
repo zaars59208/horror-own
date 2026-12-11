@@ -123,3 +123,41 @@ def to_srt(cues: list[tuple[float, float, str]]) -> str:
         return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
     return "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n{text}\n" for i, (a, b, text) in enumerate(cues, 1))
+
+
+def chunk_words(words: list[Word], low: int = 5, high: int = 7, pause: float = 0.6) -> list[list[Word]]:
+    """Group words into on-screen captions of ``low``-``high`` words, following the voice.
+
+    A caption ends at a sentence end or a pause once it has ``low`` words, and always at
+    ``high``. A short leftover is merged into the previous caption when that stays readable
+    (at most ``high`` + 2 words), otherwise the two are split evenly."""
+    chunks: list[list[Word]] = []
+    cur: list[Word] = []
+    for i, w in enumerate(words):
+        cur.append(w)
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        sentence_end = w.text.strip().endswith((".", "?", "!", ",", ";", ":", "…"))
+        long_pause = nxt is not None and nxt.start - w.end > pause
+        if len(cur) >= high or (len(cur) >= low and (sentence_end or long_pause)):
+            chunks.append(cur)
+            cur = []
+    if cur and len(cur) < low and chunks:
+        both = chunks.pop() + cur
+        if len(both) <= high + 2:
+            chunks.append(both)
+        else:
+            half = (len(both) + 1) // 2
+            chunks += [both[:half], both[half:]]
+    elif cur:
+        chunks.append(cur)
+    return chunks
+
+
+def word_times(tokens: list[str], heard: list[Word], total: float) -> list[Word]:
+    """Times for every script token (word with its punctuation), from recognised/TTS words."""
+    starts = beat_start_times(tokens, heard, total)
+    out = []
+    for k, (tok, start) in enumerate(zip(tokens, starts)):
+        end = starts[k + 1] - 0.05 if k + 1 < len(starts) else min(total, start + 0.6)
+        out.append(Word(tok, start, max(start + 0.1, end)))
+    return out

@@ -1,4 +1,4 @@
-"""Review stills: one frame from the middle of every scene plus a contact sheet."""
+"""Review stills: frames from across the video (captions, a lightning strike) plus a contact sheet."""
 
 from __future__ import annotations
 
@@ -8,20 +8,26 @@ from pathlib import Path
 from . import audio
 
 
+def moments(props: dict, count: int = 14) -> list[tuple[str, int]]:
+    caps = props["captions"]
+    out = [("00-opening-strike", props["flashes"][0]["from"] + 1)] if props["flashes"] else []
+    picks = sorted({round(k * (len(caps) - 1) / max(1, count - 3)) for k in range(count - 2)}) if caps else []
+    for k in picks:
+        c = caps[k]
+        # after the last word has bled in and its drips have run
+        frame = min(c["to"] - 2, c["words"][-1]["from"] + 24)
+        out.append((f"{len(out):02d}-caption-{k + 1}", frame))
+    if len(props["flashes"]) > 2:
+        out.append((f"{len(out):02d}-strike", props["flashes"][1]["from"] + 2))
+    return out
+
+
 def run(props_path: Path, video: Path, out_dir: Path) -> list[Path]:
     props = json.loads(props_path.read_text(encoding="utf-8"))
     fps = props["fps"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    moments = [("00-intro", props["introFrames"] * 0.6)]
-    for k, s in enumerate(props["scenes"], 1):
-        # Late in the scene, so every list item has appeared.
-        last_reveal = max(s["reveals"], default=0)
-        frame = s["from"] + max(last_reveal + 20, int(s["durationInFrames"] * 0.6))
-        frame = min(frame, s["from"] + s["durationInFrames"] - 12)
-        moments.append((f"{k:02d}-{s['id']}", frame))
-    moments.append(("99-endcard", props["endCardFrom"] + 60))
     paths = []
-    for name, frame in moments:
+    for name, frame in moments(props):
         path = out_dir / f"{name}.jpg"
         audio.run(["-ss", f"{frame / fps:.3f}", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(path)])
         paths.append(path)
